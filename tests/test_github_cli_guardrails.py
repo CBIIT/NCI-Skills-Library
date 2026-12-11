@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class GitHubMcpGuardrailTest(unittest.TestCase):
+class GitHubCliGuardrailTest(unittest.TestCase):
     def read(self, relative_path):
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
@@ -19,7 +19,7 @@ class GitHubMcpGuardrailTest(unittest.TestCase):
         self.assertIn("Use GitHub CLI (`gh`) for the registry phase", questionnaire)
         self.assertIn("gh auth login --hostname github.com --git-protocol https --web", cli_actions)
 
-    def test_startup_package_has_no_github_mcp_gate(self):
+    def test_github_guidance_has_no_mcp_gate(self):
         forbidden = [
             "GitHub MCP",
             "MCP Preflight",
@@ -31,29 +31,32 @@ class GitHubMcpGuardrailTest(unittest.TestCase):
             "plan_json_patch",
             "github-mcp-actions",
         ]
-        for path in sorted((ROOT / "framework/nci-startup").rglob("*.md")):
+        paths = [
+            *(ROOT / "framework/nci-startup").rglob("*.md"),
+            *(ROOT / "framework/cicd").glob("cloud-one-*.md"),
+            *(ROOT / "framework/technology/github").glob("*.md"),
+        ]
+        for path in sorted(paths):
             text = path.read_text(encoding="utf-8")
             for phrase in forbidden:
                 with self.subTest(path=path.relative_to(ROOT), phrase=phrase):
                     self.assertNotIn(phrase, text)
 
-    def test_github_skill_defines_discovery_and_fallback_controls(self):
-        skill = self.read("framework/technology/github/github-mcp-actions.md")
+    def test_github_skill_uses_github_cli_only(self):
+        skill = self.read("framework/technology/github/github-cli-actions.md")
 
-        self.assertIn("## Required Preflight Capability Matrix", skill)
-        self.assertIn("## Fail-Closed Fallback Rule", skill)
-        self.assertIn("## Fresh Repository Access Gate", skill)
-        self.assertIn("Inspect deferred tools", skill)
-        self.assertIn("one user acknowledgment", skill)
+        self.assertIn("GitHub CLI is the only mechanism", skill)
+        self.assertIn("Do not discover, call, or test any MCP server or MCP tool", skill)
+        self.assertIn("gh auth login --hostname github.com --git-protocol https --web", skill)
+        self.assertFalse((ROOT / "framework/technology/github/github-mcp-actions.md").exists())
 
-    def test_cloud_one_foundation_prefers_mcp_and_reconciles_registry(self):
+    def test_cloud_one_foundation_uses_github_cli_and_reconciles_registry(self):
         foundation = self.read("framework/cicd/cloud-one-deploy.md")
 
-        self.assertIn("Use the NCI GitHub MCP server for every supported GitHub operation", foundation)
-        self.assertIn("plan_source_publish", foundation)
-        self.assertIn("plan_deployment(repository, execute=true)", foundation)
+        self.assertIn("Use GitHub CLI (`gh`) for every GitHub operation", foundation)
+        self.assertIn("(../technology/github/github-cli-actions.md)", foundation)
         self.assertIn("## Reconcile the application registry", foundation)
-        self.assertIn("plan_json_patch", foundation)
+        self.assertIn("gh api --method PUT", foundation)
 
     def test_java_deployment_skill_uses_shared_foundation(self):
         java_skill = self.read("framework/cicd/cloud-one-java-deploy.md")

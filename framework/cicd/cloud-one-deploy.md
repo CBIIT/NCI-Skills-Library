@@ -1,6 +1,6 @@
 ---
 name: cloud-one-github-actions-deployment-foundation
-description: 'Shared NCI Cloud One Development deployment controls for GitHub Actions and AWS SAM. Use as the required foundation for the language-specific Python, Node.js, and Java Cloud One deployment skills; it covers MCP-first GitHub automation, account verification, exact OIDC trust, permission boundaries, dry-run review, execution, registry reconciliation, and smoke-test completion.'
+description: 'Shared NCI Cloud One Development deployment controls for GitHub Actions and AWS SAM. Use as the required foundation for the language-specific Python, Node.js, and Java Cloud One deployment skills; it covers GitHub CLI automation, account verification, exact OIDC trust, permission boundaries, dry-run review, execution, registry reconciliation, and smoke-test completion.'
 argument-hint: 'Provide GitHub repository (owner/repo), Cloud One Development account, runtime skill, and stack name'
 user-invocable: false
 ---
@@ -25,7 +25,7 @@ Work only in the NCI Cloud One Development non-production tier. GitHub Actions i
 - Create and inspect a dry-run CloudFormation change set before executing deployment.
 - Treat deleting or replacing an existing role or stack as destructive. Only replace a role created during the current workflow that has never been successfully used; otherwise stop and escalate.
 - Complete read-only preflight first, then obtain one bundled user approval immediately before the first gated mutation when role creation, broad managed-policy attachment, or limited cleanup is required. Do not split known actions into separate approval requests.
-- Use the NCI GitHub MCP server for every supported GitHub operation when its tools are callable. Command examples describe fallbacks and do not authorize bypassing MCP with `gh`, `git`, a generic GitHub connector, or raw GitHub HTTP.
+- Use GitHub CLI (`gh`) for every GitHub operation, following [github-cli-actions.md](../technology/github/github-cli-actions.md). MCP servers are not authorized; do not use or test any MCP server or tool, and do not ask the user about fallback mechanisms.
 
 ## Shared inputs
 
@@ -57,9 +57,9 @@ If the deploy role is absent or another known gated action is required, ask once
 - deletion and recreation only of an invalid, unused role created during the current run; and
 - deletion only of an empty failed stack created during the current run.
 
-After approval, perform every covered action without additional conversational confirmations. Reusing an existing role whose trust, boundary, and policies already match requires no new IAM approval. A fallback that uses a different authorized tool but keeps the same target, permissions, and effects is a notification, not a new approval; honor any user-requested fallback logging.
+After approval, perform every covered action without additional conversational confirmations. Reusing an existing role whose trust, boundary, and policies already match requires no new IAM approval.
 
-Stop and obtain a new approval only when new evidence introduces a material change outside the envelope: a different account, region, environment, or security posture; production deployment; modification or deletion of pre-existing resources; an unexpected CloudFormation deletion or replacement; undisclosed public exposure; external-team contact or ticket submission; or a fallback that materially expands scope or impact. Runtime permission dialogs imposed by the execution environment are separate and cannot always be bundled.
+Stop and obtain a new approval only when new evidence introduces a material change outside the envelope: a different account, region, environment, or security posture; production deployment; modification or deletion of pre-existing resources; an unexpected CloudFormation deletion or replacement; undisclosed public exposure; or external-team contact or ticket submission. Runtime permission dialogs imposed by the execution environment are separate and cannot always be bundled.
 
 ## Bind deployment identity and pass preflight
 
@@ -104,17 +104,16 @@ This workflow does not provision Cloud One accounts or authorize production depl
 
 ## Create or verify the GitHub repository
 
-Create the private repository only when requested and absent. Use `get_repository_access(repository)` as an advisory installation preflight. On public repositories, do not treat false `pull` or `push` fields as definitive when the repository is otherwise accessible; actual MCP Contents operations are authoritative.
-
-Use the MCP sequence `plan_repository` → review/approve → `create_repository`. Then verify the new target with `get_repository_access`. For an existing repository, use the bounded read or other required repository operation to verify actual access.
-
-Only when the MCP server lacks the required capability, state the exact unsupported operation and obtain one fallback acknowledgment before using commands such as:
+Create the private repository only when requested and absent. Check GitHub CLI sign-in first, then create and verify the repository:
 
 ```bash
 gh repo create <owner>/<repo> --private
+gh repo view <owner>/<repo> --json nameWithOwner,url,viewerPermission
 gh api repos/<owner>/<repo> --jq '{name: .full_name, id: .id, url: .html_url}'
 gh api orgs/<owner> --jq '{login, id}'
 ```
+
+For an existing repository, verify access with `gh repo view` before changing it.
 
 The language-specific skill defines the required application files, runtime, SAM template, tests, and GitHub Actions workflow.
 
@@ -122,7 +121,7 @@ The language-specific skill defines the required application files, runtime, SAM
 
 ### Resolve the exact OIDC subject
 
-Do not assume the standard GitHub subject format. Call `get_repository_oidc_customization(repository)` and preserve the returned `use_default`, `use_immutable_subject`, `sub_claim_prefix`, and `include_claim_keys` values exactly. Use a direct GitHub query only as an acknowledged fallback when that MCP capability is unavailable:
+Do not assume the standard GitHub subject format. Query the repository customization and preserve the returned `use_default`, `use_immutable_subject`, `sub_claim_prefix`, and `include_claim_keys` values exactly:
 
 ```bash
 gh api repos/<owner>/<repo>/actions/oidc/customization/sub
@@ -258,17 +257,13 @@ gh secret set AWS_DEPLOY_ROLE_ARN --env dev -R <owner>/<repo>
 
 Allow `gh secret set` to prompt for the ARN. Do not put credentials in command arguments. The role ARN is not a credential, but the prompt preserves the secret-setting pattern.
 
-The current NCI MCP surface does not configure environment variables or secrets. If these values are absent, identify this exact capability gap and obtain one fallback acknowledgment before using another GitHub mechanism. After setting the values, read back the environment variables and secret metadata and complete the pre-dispatch gate; never use a failed workflow run as the first configuration check.
+After setting the values, read back the environment variables and secret metadata and complete the pre-dispatch gate; never use a failed workflow run as the first configuration check.
 
 ## Review, deploy, and verify
 
-Run the language-specific tests and SAM validation before publishing. Use `plan_source_publish` → review/approve → `publish_source` for an intentional atomic source batch. Use `read_repository_file` plus `plan_file_update`/`apply_file_update` for a single direct file update, or `plan_code_change`/`apply_code_change` when review through a pull request is required.
+Run the language-specific tests and SAM validation before publishing. Run `gh auth setup-git`, then commit the intentional source batch locally and push it to the bound repository with `git push`. When review through a pull request is required, push a branch and open it with `gh pr create`.
 
-Run the dry deployment with `plan_deployment(repository)` → review/approve → `dispatch_workflow`, then inspect the workflow and CloudFormation change set. Run the reviewed deployment with `plan_deployment(repository, execute=true)` → review/approve → `dispatch_workflow`. Track a known run with `get_workflow_status(repository, run_id)`.
-
-Every MCP write remains two-phase when automatic Development approval is enabled: an approved plan still requires its separate execution call. Call `approve_action` only when the returned plan is pending.
-
-Use these commands only as an acknowledged fallback when the corresponding MCP capability is unavailable:
+Run the dry deployment, then inspect the workflow and CloudFormation change set:
 
 ```bash
 gh workflow run deploy.yml -R <owner>/<repo> -f environment=dev -f dry_run=true
@@ -301,13 +296,12 @@ Web app, REST API, and MCP server projects include the [app-dashboard](../nci-st
 
 ## Reconcile the application registry
 
-After the root, `/health`, `/dashboard`, and `/api/dashboard` checks pass, update an existing application entry in `CBIIT/NCI-Skills-Registry/registry.json` through MCP:
+After the root, `/health`, `/dashboard`, and `/api/dashboard` checks pass, update an existing application entry in `CBIIT/NCI-Skills-Registry/registry.json` with GitHub CLI:
 
-1. Call `read_repository_file` and retain the current blob SHA.
-2. Call `plan_json_patch` with `collection: "apps"`, a selector that matches exactly one application, and the expected SHA. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values, plus `dashboardApiUrl` set to the verified absolute URL of `/api/dashboard`.
-3. Review/approve and call `apply_file_update`.
-4. Read the file again. Use the new SHA for a second root-object patch that sets `updated` to the current date, then apply it.
-5. Read the final file and verify the application entry and top-level date.
+1. Read the file and its current blob SHA with `gh api repos/CBIIT/NCI-Skills-Registry/contents/registry.json`.
+2. In a temporary copy, update the one application in `apps` that matches the existing entry. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values, plus `dashboardApiUrl` set to the verified absolute URL of `/api/dashboard`. Set the top-level `updated` field to the current date.
+3. Validate the complete JSON document, then write it with `gh api --method PUT` using the SHA from step 1, as shown in [github-cli-actions.md](../technology/github/github-cli-actions.md).
+4. Read the file again and verify the application entry and top-level date. If the SHA changed before the write, read again and reapply the change instead of overwriting.
 
 If no unique registry entry exists, stop and report that startup registration must be completed. Do not append or guess an identity during deployment.
 

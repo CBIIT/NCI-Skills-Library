@@ -4,16 +4,18 @@ on:
   pull_request:
     paths:
       - framework/nci-startup/**
-      - framework/technology/github/github-mcp-actions.md
-      - tests/test_github_mcp_guardrails.py
+      - framework/cicd/**
+      - framework/technology/github/github-cli-actions.md
+      - tests/test_github_cli_guardrails.py
       - .github/workflows/validate-startup-guardrails.yml
   push:
     branches:
       - main
     paths:
       - framework/nci-startup/**
-      - framework/technology/github/github-mcp-actions.md
-      - tests/test_github_mcp_guardrails.py
+      - framework/cicd/**
+      - framework/technology/github/github-cli-actions.md
+      - tests/test_github_cli_guardrails.py
 
 permissions:
   contents: read
