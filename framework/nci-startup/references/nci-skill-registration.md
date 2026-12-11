@@ -46,7 +46,7 @@ GitHub Organization membership is not required for app creation or for preparing
 
 ## Starter Questions for the First Registration
 
-Use these questions to bootstrap the first registry entry for a new NCI app or skill. Keep them short and practical.
+Use these questions to bootstrap the first registry entry for a new NCI app or skill. Reuse answers already given during startup, including the selected deployment target, and ask only for missing registration details.
 
 ### Core registration questions
 - What is the app or skill name and the stable identifier you want to register?
@@ -86,10 +86,10 @@ Use these questions to bootstrap the first registry entry for a new NCI app or s
 
 ### Explicitly unsupported environments for now
 - Do not ask about or infer support for ServiceNow, Snowflake, or Power Platform in the initial bootstrap flow.
-- If a user requests one of those environments, acknowledge it as future support and continue only with the supported local or AWS Lambda / managed-service path unless the user explicitly asks for a future-state design.
+- If a user requests one of those environments, acknowledge it as future support and continue only with the supported local or Cloud One (AWS) path unless the user explicitly asks for a future-state design.
 
 ### Decision questions
-- Is the app intended to be local-only, or is it already deployed to an environment?
+- If the app's current deployment status is unknown, ask whether it is already deployed. A planned deployment does not mean the app is deployed yet.
 - Does the app have a material change since the last registry version?
 - Are there any blockers or missing metadata that should be documented before submission?
 

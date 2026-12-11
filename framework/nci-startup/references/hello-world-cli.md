@@ -26,7 +26,7 @@ This skill supports:
 
 - local script execution only
 
-GitHub Pages and AWS Lambda / managed service do not apply to a local command line script. If the user selected either target for a Local Command Line Script, tell them those targets do not apply and confirm local execution instead. Skip NCI Skills Registry registration and any cloud deployment phase for this app type.
+GitHub Pages and Cloud One (AWS) do not apply to a local command line script. If the user selected either target for a Local Command Line Script, tell them those targets do not apply and confirm local execution instead. Skip NCI Skills Registry registration and any cloud deployment phase for this app type.
 
 This skill does not yet target:
 

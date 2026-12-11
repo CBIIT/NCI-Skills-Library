@@ -27,7 +27,7 @@ This skill supports:
 - local MCP server execution over stdio transport
 - AWS Lambda / managed-service deployment patterns for later follow-on work, using a streamable HTTP transport
 
-GitHub Pages does not apply to MCP servers because it only hosts static content. If the user selected GitHub Pages as the target for an MCP server, tell them GitHub Pages cannot host an MCP server and confirm local or AWS Lambda / managed service instead.
+GitHub Pages does not apply to MCP servers because it only hosts static content. If the user selected GitHub Pages as the target for an MCP server, tell them GitHub Pages cannot host an MCP server and confirm local execution or Cloud One (AWS) instead.
 
 This skill does not yet target:
 

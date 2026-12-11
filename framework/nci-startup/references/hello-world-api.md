@@ -27,7 +27,7 @@ This skill supports:
 - local REST API execution
 - AWS Lambda / managed-service deployment patterns for later follow-on work
 
-GitHub Pages does not apply to a REST API because it only hosts static content. If the user selected GitHub Pages as the target for a REST API, tell them GitHub Pages cannot host a REST API and confirm local or AWS Lambda / managed service instead.
+GitHub Pages does not apply to a REST API because it only hosts static content. If the user selected GitHub Pages as the target for a REST API, tell them GitHub Pages cannot host a REST API and confirm local execution or Cloud One (AWS) instead.
 
 This skill does not yet target:
 

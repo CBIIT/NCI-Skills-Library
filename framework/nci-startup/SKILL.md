@@ -51,16 +51,16 @@ If a required file cannot be read, identify it and explain the blocker. Offer to
 
 The agent should:
 
-- confirm this is NCI-aligned work
+- confirm this is NCI-aligned work from the conversation; ask about NCI scope only if it is unclear, without reopening a known deployment target
 - use the bundled source files when available; otherwise read required skill files directly from the GitHub repository without requiring `git`, `gh`, or other repository tooling
-- ask the minimum project questions
+- reuse clear answers already given in the current conversation and ask only the remaining project questions
 - if the target is GitHub Pages or Cloud One, register it with the NCI Skills Registry
 - if the target is GitHub Pages or Cloud One, add or update the app entry in the registry repository's `registry.json` directly on `main`, validate the complete JSON document, and submit it through authenticated GitHub access or provide a maintainer-ready patch when direct write access is unavailable
 - create a minimal hello world app to establish and verify the local plumbing
 - start the local server, show the page in the IDE's integrated browser, and wait for the user's explicit verification before continuing
 - verify it runs locally
 - if GitHub Pages was selected, prepare the repository and deploy the static site there
-- if AWS Lambda / managed service was selected, first confirm that the user already has a Cloud One Development account. If not, send them to request one at https://service.cancer.gov/ncisp?id=nci_sc_cat_item&sys_id=ef2bfbaf1bb49810abf0ddb6bc4bcbf4; account provisioning is not automated yet. After the account exists, use the Cloud One deployment workflow to deploy to the Development non-production tier through `https://iam.cancer.gov/`
+- if Cloud One (AWS) was selected, first confirm that the user already has a Cloud One Development account. If not, send them to request one at https://service.cancer.gov/ncisp?id=nci_sc_cat_item&sys_id=ef2bfbaf1bb49810abf0ddb6bc4bcbf4; account provisioning is not automated yet. After the account exists, use the Cloud One deployment workflow to deploy to the Development non-production tier through `https://iam.cancer.gov/`
 
 Use the detailed questionnaire in [collect_initial_info.md](references/collect_initial_info.md).
 
@@ -92,7 +92,7 @@ Keep the initial support set limited to:
 
 - local execution
 - GitHub Pages
-- AWS Lambda / managed-service environments
+- Cloud One (AWS)
 
 Do not ask about ServiceNow, Snowflake, or Power Platform yet.
 
