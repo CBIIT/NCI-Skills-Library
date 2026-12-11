@@ -10,7 +10,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD = ROOT / "framework/startup/app-dashboard"
+DASHBOARD = ROOT / "framework/nci-startup/templates/app-dashboard"
 PY_TEMPLATE_FILES = ("python/dashboard.py", "python/ops_status.py", "python/probe.py", "dashboard.html")
 
 
@@ -28,7 +28,7 @@ class DashboardTemplateVersionTest(unittest.TestCase):
         self.assertIn('<meta name="nci-dashboard-template" content="2">', (DASHBOARD / "dashboard.html").read_text(encoding="utf-8"))
 
     def test_skill_documents_install_upgrade_and_the_marker(self):
-        skill = (ROOT / "framework/startup/app-dashboard.md").read_text(encoding="utf-8")
+        skill = (ROOT / "framework/nci-startup/references/app-dashboard.md").read_text(encoding="utf-8")
         for text in (
             "## Existing projects: install or upgrade",
             "DASHBOARD_TEMPLATE_VERSION",
@@ -42,10 +42,10 @@ class DashboardTemplateVersionTest(unittest.TestCase):
             self.assertIn(text, skill)
 
     def test_startup_routes_existing_projects_to_the_dashboard_skill(self):
-        startup = (ROOT / "framework/nci-startup.md").read_text(encoding="utf-8")
+        startup = (ROOT / "framework/nci-startup/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("### Existing projects get the dashboard too", startup)
         self.assertIn("Existing projects: install or upgrade", startup)
-        intake = (ROOT / "framework/startup/collect_initial_info.md").read_text(encoding="utf-8")
+        intake = (ROOT / "framework/nci-startup/references/collect_initial_info.md").read_text(encoding="utf-8")
         self.assertIn("existing-project path", intake)
 
     def test_page_treats_blocks_older_templates_omit_as_unavailable_not_empty(self):

@@ -3,8 +3,7 @@ name: validate-startup-guardrails
 on:
   pull_request:
     paths:
-      - framework/nci-startup.md
-      - framework/startup/collect_initial_info.md
+      - framework/nci-startup/**
       - framework/technology/github/github-mcp-actions.md
       - tests/test_github_mcp_guardrails.py
       - .github/workflows/validate-startup-guardrails.yml
@@ -12,8 +11,7 @@ on:
     branches:
       - main
     paths:
-      - framework/nci-startup.md
-      - framework/startup/collect_initial_info.md
+      - framework/nci-startup/**
       - framework/technology/github/github-mcp-actions.md
       - tests/test_github_mcp_guardrails.py
 

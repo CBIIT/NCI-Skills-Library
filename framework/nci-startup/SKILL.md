@@ -34,13 +34,13 @@ Immediately tell the user, in bold: **"We need to fetch the appropriate files to
 
 Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking project questions, obtain the first bootstrap files:
 
-- `framework/nci-startup.md`
-- `framework/startup/collect_initial_info.md`
+- `framework/nci-startup/SKILL.md`
+- `framework/nci-startup/references/collect_initial_info.md`
 
 First check whether the NCI-Skills-Library repository is already available locally (for example, already cloned in the current workspace or at a known local path). If a local copy is found, read the bootstrap files from that local copy instead of fetching from GitHub, and tell the user: "Using the locally installed NCI-Skills-Library instead of fetching from GitHub." Only when no local copy is found, read the files directly from these raw GitHub URLs:
 
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup.md
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/startup/collect_initial_info.md
+- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/SKILL.md
+- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/references/collect_initial_info.md
 
 Use the instructions loaded from the local copy or those URLs to continue the startup flow. Do not run `gh`, `git`, GitHub authentication, or any installation command before these files have been read. This first step must work for a novice who has none of those tools installed.
 
@@ -57,23 +57,23 @@ The agent should:
 - if GitHub Pages was selected, prepare the repository and deploy the static site there
 - if AWS Lambda / managed service was selected, first confirm that the user already has a Cloud One Development account. If not, send them to request one at https://service.cancer.gov/ncisp?id=nci_sc_cat_item&sys_id=ef2bfbaf1bb49810abf0ddb6bc4bcbf4; account provisioning is not automated yet. After the account exists, use the Cloud One deployment workflow to deploy to the Development non-production tier through `https://iam.cancer.gov/`
 
-Use the detailed questionnaire in [collect_initial_info.md](startup/collect_initial_info.md).
+Use the detailed questionnaire in [collect_initial_info.md](references/collect_initial_info.md).
 
 Present multiple-choice questions with numbered options by default. Accept either the option number or the matching option text; clickable buttons are optional and must not be required.
 
-Whenever the assistant needs feedback from the user — a numbered question, an open-ended question, a confirmation, an approval, or waiting for the user to say "done" or otherwise signal readiness before continuing — precede and follow that request with its own line of hash characters (`####`), and put the request itself in bold. Do not bold numbered options. This applies everywhere in the startup flow, not only to the required questions in [collect_initial_info.md](startup/collect_initial_info.md).
+Whenever the assistant needs feedback from the user — a numbered question, an open-ended question, a confirmation, an approval, or waiting for the user to say "done" or otherwise signal readiness before continuing — precede and follow that request with its own line of hash characters (`####`), and put the request itself in bold. Do not bold numbered options. This applies everywhere in the startup flow, not only to the required questions in [collect_initial_info.md](references/collect_initial_info.md).
 
-If the user chooses a Web Page during startup, invoke the hello-world-web-app skill to create the minimal local baseline. If the user chooses REST API Interface during startup, invoke the hello-world-api skill to create the minimal local baseline. If the user chooses MCP Server during startup, invoke the hello-world-mcp-server skill to create the minimal local baseline. If the user chooses Local Command Line Script during startup, invoke the hello-world-cli skill to create the minimal local baseline; this app type is local-only and skips registry registration and cloud deployment. After that baseline is verified, continue with NCI Skills Registry registration and optional AWS dev deployment if needed.
+If the user chooses a Web Page during startup, follow the [Hello World Web App](references/hello-world-web-app.md) procedure to create the minimal local baseline. If the user chooses REST API Interface, follow [Hello World API](references/hello-world-api.md). If the user chooses MCP Server, follow [Hello World MCP Server](references/hello-world-mcp-server.md). If the user chooses Local Command Line Script, follow [Hello World CLI](references/hello-world-cli.md); this app type is local-only and skips registry registration and cloud deployment. After the baseline is verified, continue with NCI Skills Registry registration and optional AWS dev deployment if needed.
 
-For the Web Page, REST API Interface, and MCP Server types, the hello-world skill must also invoke the [app-dashboard](startup/app-dashboard.md) skill so the app exposes `GET /dashboard` and `GET /api/dashboard`. The Local Command Line Script type is excluded.
+For Web Page, REST API Interface, and MCP Server types, follow the [App Dashboard](references/app-dashboard.md) procedure as part of the baseline so the app exposes `GET /dashboard` and `GET /api/dashboard`. The Local Command Line Script type is excluded.
 
 ### Existing projects get the dashboard too
 
-When `nci-startup` runs for an existing project (the user chose "Existing project", or the working directory already holds a web app, REST API, or MCP server), do not build a Hello, World baseline. After inspecting the project and collecting the remaining answers, invoke the [app-dashboard](startup/app-dashboard.md) skill using its "Existing projects: install or upgrade" path: install the dashboard if the project has none, upgrade it if it has an older template, or verify it if it is current. Show the plan and get the user's confirmation before changing files, make only additive changes, keep the project's existing routes and tests passing, and verify locally before any deployment. Local command-line scripts are excluded.
+When `nci-startup` runs for an existing project (the user chose "Existing project", or the working directory already holds a web app, REST API, or MCP server), do not build a Hello, World baseline. After inspecting the project and collecting the remaining answers, follow the [App Dashboard](references/app-dashboard.md) procedure's "Existing projects: install or upgrade" path: install the dashboard if the project has none, upgrade it if it has an older template, or verify it if it is current. Show the plan and get the user's confirmation before changing files, make only additive changes, keep the project's existing routes and tests passing, and verify locally before any deployment. Local command-line scripts are excluded.
 
 ## GitHub MCP Preflight Gate
 
-Before the first GitHub-side action — including reading or updating the registry, creating or verifying a repository, committing GitHub-hosted content, opening a pull request, configuring deployment, or checking a workflow run — load [github-mcp-actions.md](technology/github/github-mcp-actions.md) and complete its GitHub MCP preflight gate.
+Before the first GitHub-side action — including reading or updating the registry, creating or verifying a repository, committing GitHub-hosted content, opening a pull request, configuring deployment, or checking a workflow run — load [github-mcp-actions.md](references/github-mcp-actions.md) and complete its GitHub MCP preflight gate.
 
 The gate must:
 
@@ -101,9 +101,9 @@ Do not ask about ServiceNow, Snowflake, or Power Platform yet.
 
 See also:
 
-- [NCI Skill Registration](startup/nci-skill-registration.md)
-- [Hello World Web App](startup/hello-world-web-app.md)
-- [App Dashboard](startup/app-dashboard.md)
-- [GitHub MCP Actions](technology/github/github-mcp-actions.md)
+- [NCI Skill Registration](references/nci-skill-registration.md)
+- [Hello World Web App](references/hello-world-web-app.md)
+- [App Dashboard](references/app-dashboard.md)
+- [GitHub MCP Actions](references/github-mcp-actions.md)
 - [NCI-Skills-Library](https://github.com/CBIIT/NCI-Skills-Library)
 - [NCI Skills Registry](https://github.com/CBIIT/NCI-Skills-Registry)

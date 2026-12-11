@@ -82,7 +82,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated web app also gets a dashboard page at `GET /dashboard` and a REST API at `GET /api/dashboard`. Invoke the [app-dashboard](app-dashboard.md) skill after the Hello World page works and before asking the user to verify. The dashboard is added alongside the Hello World page, not instead of it. Add a link to `dashboard` in the page header or footer, and confirm during local verification that both `/dashboard` and `/api/dashboard` respond.
+Every generated web app also gets a dashboard page at `GET /dashboard` and a REST API at `GET /api/dashboard`. Follow the [app-dashboard](app-dashboard.md) procedure after the Hello World page works and before asking the user to verify. The dashboard is added alongside the Hello World page, not instead of it. Add a link to `dashboard` in the page header or footer, and confirm during local verification that both `/dashboard` and `/api/dashboard` respond.
 
 ## Page Design Requirements
 
@@ -288,4 +288,4 @@ The page should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a web app, invoke this skill to create the minimal starting point. After the app is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants a web app, follow this procedure to create the minimal starting point. After the app is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

@@ -24,7 +24,7 @@ This skill does not apply to the local command-line script type (`hello-world-cl
 
 ## Template files
 
-Copy these from `framework/startup/app-dashboard/` into the generated project. Do not rewrite them from memory; the templates are the tested implementation.
+Copy these from `../templates/app-dashboard/` into the generated project. Do not rewrite them from memory; the templates are the tested implementation.
 
 | Template | Copy to | Use for |
 |---|---|---|
@@ -156,5 +156,5 @@ After a successful deployment, the registry entry gets `dashboardApiUrl`, the ab
 ## Related
 
 - [Hello World Web App](hello-world-web-app.md), [Hello World API](hello-world-api.md), [Hello World MCP Server](hello-world-mcp-server.md)
-- [Cloud One deployment foundation](../cicd/cloud-one-deploy.md)
+- [Cloud One deployment foundation](cloud-one-deploy.md)
 - [NCI Skill Registration](nci-skill-registration.md)

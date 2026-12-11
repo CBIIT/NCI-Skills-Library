@@ -4,8 +4,8 @@ Load this file after the startup bootstrap when you need the minimal questionnai
 
 This questionnaire is loaded directly from the GitHub repository before any local setup. Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking these questions, read the required files from these raw URLs:
 
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup.md
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/startup/collect_initial_info.md
+- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/SKILL.md
+- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/references/collect_initial_info.md
 
 Do not run `gh`, `git`, GitHub authentication, or any installation command before the direct URL reads are complete. Do not require `git`, `gh`, or other repo tooling to be installed in the current environment.
 
@@ -57,6 +57,8 @@ Required questions, in order:
 4. What language would you prefer the app to be written in? Present these choices: 1. Python, 2. Node.js, 3. Java, 4. I don't care or I don't know. This question is a preference signal only; if a required runtime or deployment skill is not available for the chosen language, tell the user before continuing and agree on a supported alternative.
 5. Where should the app run? Present these choices: local only, GitHub Pages, or AWS Lambda / managed service.
 
+Immediately after the user answers Question 2, rename the current chat, task, or thread to the project name when the host provides a title-setting capability. Use the human-facing project name exactly, not the repository-safe form or the `nci-ai-` repository name. Perform the rename before asking Question 3. Treat it as best-effort: if title-setting is unavailable or fails, continue the questionnaire without interrupting the user.
+
 Repository naming: when this system creates a new GitHub repository for a fresh project, prefix the repository name with `nci-ai-` (for example, `nci-ai-page-name-with-dashes`) to mark it as generated through this AI-assisted system. Only the repository name carries the prefix; keep the project name, page title, and registry application name unprefixed. Do not rename or re-prefix an existing repository for an existing project.
 
 After the initial questions are answered, explain what happens next:
@@ -65,7 +67,7 @@ After the initial questions are answered, explain what happens next:
 
 After the five required questions, begin the registry registration phase before building the Hello, World app only when the target is GitHub Pages or Cloud One. First infer the author/user, organization, and NIH email from the current session, workspace metadata, authenticated provider context, repository owner, GitHub profile, or local user metadata. Use any reliably discovered NIH email directly as the confirmed registration and SSO value; do not ask a redundant confirmation question such as "Should I use this NIH email?" If the author/user cannot be inferred, ask: "Who should be listed as the author/user for this application?" If the organization cannot be inferred, ask: "What organization should be listed for this application?" These are open-ended registration questions and must not be asked when the values are already known. Then resolve the NCI Owner, NCI DOC, GitHub username, and other registration metadata from the same sources. Ask for an NIH email only when it is required and cannot be reliably discovered. Skip this phase for a local-only target.
 
-If the project is not fresh, the AI should inspect the existing project context and use that information to answer the remaining questions when possible instead of asking for redundant details. For a web app, REST API, or MCP server, it then adds or upgrades the project's dashboard through the [app-dashboard](app-dashboard.md) skill's existing-project path, instead of building a Hello, World baseline.
+If the project is not fresh, the AI should inspect the existing project context and use that information to answer the remaining questions when possible instead of asking for redundant details. For a web app, REST API, or MCP server, it then adds or upgrades the project's dashboard using the [app-dashboard](app-dashboard.md) reference's existing-project path, instead of building a Hello, World baseline.
 
 Optional follow-up questions only if needed:
 
@@ -79,19 +81,19 @@ Conditional deployment question, only when AWS Lambda / managed service is selec
 Then do this:
 
 - if the target is GitHub Pages or Cloud One, register it with the NCI Skills Registry using [nci-skill-registration.md](nci-skill-registration.md)
-- if the user selected a Web Page, invoke the hello-world-web-app skill in [hello-world-web-app.md](hello-world-web-app.md) to create the minimal app skeleton
-- if the user selected REST API Interface, invoke the hello-world-api skill in [hello-world-api.md](hello-world-api.md) to create the minimal API skeleton
-- if the user selected MCP Server, invoke the hello-world-mcp-server skill in [hello-world-mcp-server.md](hello-world-mcp-server.md) to create the minimal server skeleton
-- if the user selected Local Command Line Script, invoke the hello-world-cli skill in [hello-world-cli.md](hello-world-cli.md) to create the minimal script skeleton
+- if the user selected a Web Page, follow the [hello-world-web-app.md](hello-world-web-app.md) procedure to create the minimal app skeleton
+- if the user selected REST API Interface, follow the [hello-world-api.md](hello-world-api.md) procedure to create the minimal API skeleton
+- if the user selected MCP Server, follow the [hello-world-mcp-server.md](hello-world-mcp-server.md) procedure to create the minimal server skeleton
+- if the user selected Local Command Line Script, follow the [hello-world-cli.md](hello-world-cli.md) procedure to create the minimal script skeleton
 - build a Hello, World app locally to establish the plumbing for the real application
 - start the local HTTP server and open the running site in the IDE's integrated browser; do not launch an external system browser or stop at telling the user which command to run
 - show the running page to the user and wait for explicit confirmation that the local page looks correct
 - do not close the integrated browser page or load/invoke any cloud deployment skill until the user confirms the local page
 - after confirmation, close the integrated browser page and verify it runs successfully from the local HTTP server
 - if GitHub Pages was selected, prepare the repository for GitHub Pages and deploy the static site there
-- if AWS Lambda / managed service was selected, load the shared [cloud-one-deploy.md](../cicd/cloud-one-deploy.md) foundation and invoke the deployment skill matching the selected language: [cloud-one-python-deploy.md](../cicd/cloud-one-python-deploy.md) for Python or [cloud-one-nodejs-deploy.md](../cicd/cloud-one-nodejs-deploy.md) for Node.js. Deploy only to the Cloud One Development non-production tier through `https://iam.cancer.gov/`
+- if AWS Lambda / managed service was selected, load the shared [cloud-one-deploy.md](cloud-one-deploy.md) foundation and invoke the deployment procedure matching the selected language: [cloud-one-python-deploy.md](cloud-one-python-deploy.md) for Python, [cloud-one-nodejs-deploy.md](cloud-one-nodejs-deploy.md) for Node.js, or [cloud-one-java-deploy.md](cloud-one-java-deploy.md) for Java. Deploy only to the Cloud One Development non-production tier through `https://iam.cancer.gov/`
 
-Before the registry phase or any other GitHub-side action, load [github-mcp-actions.md](../technology/github/github-mcp-actions.md) and complete its GitHub MCP preflight gate. Do not begin registry submission, repository creation, GitHub environment configuration, pull-request work, or workflow inspection until the per-operation capability matrix has been reported.
+Before the registry phase or any other GitHub-side action, load [github-mcp-actions.md](github-mcp-actions.md) and complete its GitHub MCP preflight gate. Do not begin registry submission, repository creation, GitHub environment configuration, pull-request work, or workflow inspection until the per-operation capability matrix has been reported.
 
 Use MCP for every supported, access-verified action. Never silently switch to `gh`, `git`, or raw GitHub HTTP calls. Consolidate all known unsupported or access-blocked operation classes into one preflight fallback request: report each exact capability or access gap and its proposed fallback, then wait for one user acknowledgment covering that stated plan. Ask again only if a materially different fallback is discovered later.
 

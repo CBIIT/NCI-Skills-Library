@@ -83,7 +83,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated MCP server also serves `GET /dashboard` (HTML) and `GET /api/dashboard` (JSON) over the HTTP transport used for AWS Lambda / managed-service deployment. Invoke the [app-dashboard](app-dashboard.md) skill after the `hello_world` tool is verified. These are plain HTTP routes, not MCP tools, so the server still exposes exactly one tool. Wrap the tool with the template's `track_tool` decorator so tool calls appear in the dashboard's usage counts. A stdio-only local run has no HTTP surface; verify the dashboard by starting the server with the HTTP transport.
+Every generated MCP server also serves `GET /dashboard` (HTML) and `GET /api/dashboard` (JSON) over the HTTP transport used for AWS Lambda / managed-service deployment. Follow the [app-dashboard](app-dashboard.md) procedure after the `hello_world` tool is verified. These are plain HTTP routes, not MCP tools, so the server still exposes exactly one tool. Wrap the tool with the template's `track_tool` decorator so tool calls appear in the dashboard's usage counts. A stdio-only local run has no HTTP surface; verify the dashboard by starting the server with the HTTP transport.
 
 ## Metadata Variables
 
@@ -171,4 +171,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants an MCP server, invoke this skill to create the minimal starting point. After the server is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants an MCP server, follow this procedure to create the minimal starting point. After the server is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

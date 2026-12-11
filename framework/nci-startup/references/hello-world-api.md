@@ -82,7 +82,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated REST API also exposes `GET /dashboard` (an HTML page) and `GET /api/dashboard` (JSON), in addition to `GET /` and `GET /health`. Invoke the [app-dashboard](app-dashboard.md) skill after the two baseline routes work and before asking the user to confirm. During local verification, `curl` `/api/dashboard` as well and confirm `schemaVersion` is `1` and `health.status` is `ok`. `/health` must remain unchanged because the registry's `healthCheckUrl` depends on it.
+Every generated REST API also exposes `GET /dashboard` (an HTML page) and `GET /api/dashboard` (JSON), in addition to `GET /` and `GET /health`. Follow the [app-dashboard](app-dashboard.md) procedure after the two baseline routes work and before asking the user to confirm. During local verification, `curl` `/api/dashboard` as well and confirm `schemaVersion` is `1` and `health.status` is `ok`. `/health` must remain unchanged because the registry's `healthCheckUrl` depends on it.
 
 ## Metadata Variables
 
@@ -201,4 +201,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a REST API Interface, invoke this skill to create the minimal starting point. After the API is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants a REST API Interface, follow this procedure to create the minimal starting point. After the API is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

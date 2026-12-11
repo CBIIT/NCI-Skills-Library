@@ -145,4 +145,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a Local Command Line Script, invoke this skill to create the minimal starting point. This app type is local-only: skip NCI Skills Registry registration and cloud deployment once the script is built and verified locally.
+When the startup flow determines the user wants a Local Command Line Script, follow this procedure to create the minimal starting point. This app type is local-only: skip NCI Skills Registry registration and cloud deployment once the script is built and verified locally.

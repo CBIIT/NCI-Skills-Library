@@ -10,7 +10,7 @@ class GitHubMcpGuardrailTest(unittest.TestCase):
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
     def test_startup_requires_fail_closed_mcp_preflight(self):
-        startup = self.read("framework/nci-startup.md")
+        startup = self.read("framework/nci-startup/SKILL.md")
 
         self.assertIn("## GitHub MCP Preflight Gate", startup)
         self.assertIn("Discover all currently callable GitHub MCP tools", startup)
@@ -20,7 +20,7 @@ class GitHubMcpGuardrailTest(unittest.TestCase):
         self.assertIn("immediately verify it through the MCP repository-read tool", startup)
 
     def test_questionnaire_enforces_gate_before_registry(self):
-        questionnaire = self.read("framework/startup/collect_initial_info.md")
+        questionnaire = self.read("framework/nci-startup/references/collect_initial_info.md")
 
         self.assertIn("Before the registry phase", questionnaire)
         self.assertIn("per-operation capability matrix", questionnaire)
