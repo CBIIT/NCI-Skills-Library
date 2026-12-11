@@ -39,7 +39,7 @@ This skill does not yet target:
 - app name
 - desired runtime or language
 - GitHub Pages, local, or AWS target
-- project directory derived from the project name
+- project directory, chosen automatically by the [project folder location](../SKILL.md#project-folder-location) rule; never ask the user where to create it
 - whether the repo is fresh or existing
 - optional NCI constraints or security notes
 
@@ -58,8 +58,7 @@ Return:
 
 - Do not use secrets or credentials in the app.
 - Do not invent production settings or cloud config.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - For a Python Hello World web app, use Flask automatically. Do not ask the user to choose a Python framework.
 - Keep the implementation small and intentionally minimal.
 - Do not over-engineer beyond a hello-world baseline.
@@ -68,7 +67,7 @@ Return:
 
 1. Confirm the app name, language, and target environment. If the language is Python, select Flask automatically.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal web app structure.
 5. Use the simplest working implementation for the selected stack.
 6. Build a polished but intentionally simple hello-world landing page with a clean NCI-inspired layout.
@@ -82,7 +81,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated web app also gets a dashboard page at `GET /dashboard` and a REST API at `GET /api/dashboard`. Invoke the [app-dashboard](app-dashboard.md) skill after the Hello World page works and before asking the user to verify. The dashboard is added alongside the Hello World page, not instead of it. Add a link to `dashboard` in the page header or footer, and confirm during local verification that both `/dashboard` and `/api/dashboard` respond.
+Every generated web app also gets a dashboard page at `GET /dashboard` and a REST API at `GET /api/dashboard`. Follow the [app-dashboard](app-dashboard.md) procedure after the Hello World page works and before asking the user to verify. The dashboard is added alongside the Hello World page, not instead of it. Add a link to `dashboard` in the page header or footer, and confirm during local verification that both `/dashboard` and `/api/dashboard` respond.
 
 ## Page Design Requirements
 
@@ -288,4 +287,4 @@ The page should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a web app, invoke this skill to create the minimal starting point. After the app is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants a web app, follow this procedure to create the minimal starting point. After the app is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

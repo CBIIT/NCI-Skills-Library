@@ -26,7 +26,7 @@ This skill supports:
 
 - local script execution only
 
-GitHub Pages and AWS Lambda / managed service do not apply to a local command line script. If the user selected either target for a Local Command Line Script, tell them those targets do not apply and confirm local execution instead. Skip NCI Skills Registry registration and any cloud deployment phase for this app type.
+GitHub Pages and Cloud One (AWS) do not apply to a local command line script. If the user selected either target for a Local Command Line Script, tell them those targets do not apply and confirm local execution instead. Skip NCI Skills Registry registration and any cloud deployment phase for this app type.
 
 This skill does not yet target:
 
@@ -38,7 +38,7 @@ This skill does not yet target:
 
 - app name
 - desired runtime or language
-- project directory derived from the project name
+- project directory, chosen automatically by the [project folder location](../SKILL.md#project-folder-location) rule; never ask the user where to create it
 - whether the repo is fresh or existing
 - optional NCI constraints or security notes
 
@@ -56,8 +56,7 @@ Return:
 
 - Do not use secrets or credentials in the script.
 - Do not invent production settings or configuration.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - Keep the implementation small and intentionally minimal: one script, no external dependencies.
 - Do not over-engineer beyond a hello-world baseline.
 
@@ -65,7 +64,7 @@ Return:
 
 1. Confirm the app name and language.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal script structure.
 5. Use the simplest working implementation for the selected language.
 6. Print `Hello, World` to stdout along with the standard metadata variables.
@@ -145,4 +144,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a Local Command Line Script, invoke this skill to create the minimal starting point. This app type is local-only: skip NCI Skills Registry registration and cloud deployment once the script is built and verified locally.
+When the startup flow determines the user wants a Local Command Line Script, follow this procedure to create the minimal starting point. This app type is local-only: skip NCI Skills Registry registration and cloud deployment once the script is built and verified locally.

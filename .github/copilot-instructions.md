@@ -1,6 +1,6 @@
 # NCI AI-assisted coding startup
 
-Before beginning any coding, review the NCI startup guidance in [../framework/nci-startup.md](../framework/nci-startup.md). This is the required starting point for AI-assisted or "vibe" coding in NCI work.
+Before beginning any coding, review the NCI startup skill in [../framework/nci-startup/SKILL.md](../framework/nci-startup/SKILL.md). This is the required starting point for AI-assisted or "vibe" coding in NCI work.
 
 Follow these expectations:
 

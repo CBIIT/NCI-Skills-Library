@@ -27,7 +27,7 @@ This skill supports:
 - local REST API execution
 - AWS Lambda / managed-service deployment patterns for later follow-on work
 
-GitHub Pages does not apply to a REST API because it only hosts static content. If the user selected GitHub Pages as the target for a REST API, tell them GitHub Pages cannot host a REST API and confirm local or AWS Lambda / managed service instead.
+GitHub Pages does not apply to a REST API because it only hosts static content. If the user selected GitHub Pages as the target for a REST API, tell them GitHub Pages cannot host a REST API and confirm local execution or Cloud One (AWS) instead.
 
 This skill does not yet target:
 
@@ -40,7 +40,7 @@ This skill does not yet target:
 - app name
 - desired runtime or language
 - local or AWS target
-- project directory derived from the project name
+- project directory, chosen automatically by the [project folder location](../SKILL.md#project-folder-location) rule; never ask the user where to create it
 - whether the repo is fresh or existing
 - optional NCI constraints or security notes
 
@@ -59,8 +59,7 @@ Return:
 
 - Do not use secrets or credentials in the API.
 - Do not invent production settings or cloud config.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - For a Python Hello World API, use Flask automatically. Do not ask the user to choose a Python framework.
 - For a Node.js Hello World API, use Express automatically.
 - Keep the implementation small and intentionally minimal.
@@ -70,7 +69,7 @@ Return:
 
 1. Confirm the app name, language, and target environment. If the language is Python, select Flask automatically.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal REST API structure.
 5. Use the simplest working implementation for the selected stack.
 6. Expose a `GET /` root route returning a JSON payload with a `message` field of `Hello, World` plus the standard metadata variables, and a `GET /health` route returning HTTP 200 with a JSON status payload.
@@ -82,7 +81,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated REST API also exposes `GET /dashboard` (an HTML page) and `GET /api/dashboard` (JSON), in addition to `GET /` and `GET /health`. Invoke the [app-dashboard](app-dashboard.md) skill after the two baseline routes work and before asking the user to confirm. During local verification, `curl` `/api/dashboard` as well and confirm `schemaVersion` is `1` and `health.status` is `ok`. `/health` must remain unchanged because the registry's `healthCheckUrl` depends on it.
+Every generated REST API also exposes `GET /dashboard` (an HTML page) and `GET /api/dashboard` (JSON), in addition to `GET /` and `GET /health`. Follow the [app-dashboard](app-dashboard.md) procedure after the two baseline routes work and before asking the user to confirm. During local verification, `curl` `/api/dashboard` as well and confirm `schemaVersion` is `1` and `health.status` is `ok`. `/health` must remain unchanged because the registry's `healthCheckUrl` depends on it.
 
 ## Metadata Variables
 
@@ -201,4 +200,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants a REST API Interface, invoke this skill to create the minimal starting point. After the API is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants a REST API Interface, follow this procedure to create the minimal starting point. After the API is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

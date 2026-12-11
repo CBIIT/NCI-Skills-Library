@@ -27,7 +27,7 @@ This skill supports:
 - local MCP server execution over stdio transport
 - AWS Lambda / managed-service deployment patterns for later follow-on work, using a streamable HTTP transport
 
-GitHub Pages does not apply to MCP servers because it only hosts static content. If the user selected GitHub Pages as the target for an MCP server, tell them GitHub Pages cannot host an MCP server and confirm local or AWS Lambda / managed service instead.
+GitHub Pages does not apply to MCP servers because it only hosts static content. If the user selected GitHub Pages as the target for an MCP server, tell them GitHub Pages cannot host an MCP server and confirm local execution or Cloud One (AWS) instead.
 
 This skill does not yet target:
 
@@ -40,7 +40,7 @@ This skill does not yet target:
 - app name
 - desired runtime or language
 - local or AWS target
-- project directory derived from the project name
+- project directory, chosen automatically by the [project folder location](../SKILL.md#project-folder-location) rule; never ask the user where to create it
 - whether the repo is fresh or existing
 - optional NCI constraints or security notes
 
@@ -59,8 +59,7 @@ Return:
 
 - Do not use secrets or credentials in the server.
 - Do not invent production settings or cloud config.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - For a Python Hello World MCP server, use the official MCP Python SDK (`mcp`) automatically. Do not ask the user to choose a different Python MCP framework.
 - For a Node.js Hello World MCP server, use the official MCP TypeScript SDK (`@modelcontextprotocol/sdk`) automatically.
 - Keep the implementation small and intentionally minimal: one server exposing exactly one tool.
@@ -70,7 +69,7 @@ Return:
 
 1. Confirm the app name, language, and target environment.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal MCP server structure.
 5. Use the simplest working implementation for the selected stack.
 6. Expose exactly one tool named `hello_world` that accepts no required arguments and returns the text `Hello, World` along with the standard metadata variables.
@@ -83,7 +82,7 @@ Return:
 
 ## Dashboard Requirement
 
-Every generated MCP server also serves `GET /dashboard` (HTML) and `GET /api/dashboard` (JSON) over the HTTP transport used for AWS Lambda / managed-service deployment. Invoke the [app-dashboard](app-dashboard.md) skill after the `hello_world` tool is verified. These are plain HTTP routes, not MCP tools, so the server still exposes exactly one tool. Wrap the tool with the template's `track_tool` decorator so tool calls appear in the dashboard's usage counts. A stdio-only local run has no HTTP surface; verify the dashboard by starting the server with the HTTP transport.
+Every generated MCP server also serves `GET /dashboard` (HTML) and `GET /api/dashboard` (JSON) over the HTTP transport used for AWS Lambda / managed-service deployment. Follow the [app-dashboard](app-dashboard.md) procedure after the `hello_world` tool is verified. These are plain HTTP routes, not MCP tools, so the server still exposes exactly one tool. Wrap the tool with the template's `track_tool` decorator so tool calls appear in the dashboard's usage counts. A stdio-only local run has no HTTP surface; verify the dashboard by starting the server with the HTTP transport.
 
 ## Metadata Variables
 
@@ -171,4 +170,4 @@ The result should include:
 
 ## Startup Invocation
 
-When the startup flow determines the user wants an MCP server, invoke this skill to create the minimal starting point. After the server is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.
+When the startup flow determines the user wants an MCP server, follow this procedure to create the minimal starting point. After the server is built and verified locally, continue with NCI Skills Registry registration and optional AWS dev deployment if requested.

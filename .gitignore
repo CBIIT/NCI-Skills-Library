@@ -15,3 +15,5 @@ Thumbs.db
 # FISMA starter kit reference documents (official templates, not for version control)
 reference/nci-fisma-starter-kit/
 
+__pycache__/
+*.pyc
