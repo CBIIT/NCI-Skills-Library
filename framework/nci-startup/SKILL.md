@@ -14,7 +14,13 @@ Load this file first. Loading it is sufficient to begin the bootstrap flow. Do n
 
 The agent should begin immediately after this file is loaded, whether the user types `start`, submits a blank response, or types nothing further.
 
+Guide the user through chat. The agent runs any necessary commands through its tools, subject to normal approvals; do not ask the user to type terminal commands. If the host cannot perform a required action, explain what is blocked and offer a supported graphical step if one exists.
+
+Reading this file through a chat link, paste, or attachment is a supported entry point; no skill installation is required. If the host needs a local project folder before it can edit or run files, guide the user through its folder picker. Do not send the user to clone a repository, extract a ZIP, or install the skill.
+
 Whenever the workflow needs to open a web page, use the IDE's integrated browser or preview surface. Do not launch an external system browser. For the local Hello World gate, keep the integrated browser page open until the user verifies the page; close it only after that verification is complete. For Cloud One deployment, skip IAM login when the GitHub OIDC deploy role is already configured; use the integrated browser only for account or role setup.
+
+If the agent can't open the preview itself, keep the local server running and guide the user to open its running URL in an integrated browser or preview on the same machine, for example via **View > Browser** in VS Code. If no such preview is available, report that visual verification is blocked. Do not treat a smoke test as the user's visual confirmation or continue to deployment without it.
 
 ## What Will Happen
 
@@ -32,22 +38,21 @@ After loading the bootstrap files, read the current NCI Skills Registry `registr
 
 Immediately tell the user, in bold: **"We need to fetch the appropriate files to inform the startup."**
 
-Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking project questions, obtain the first bootstrap files:
+Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking project questions, read this `SKILL.md` and the [startup questionnaire](references/collect_initial_info.md). Resolve links relative to this file's location: the local skill folder for a local copy, or its source URL for a remote read. Use the same source for other required references and templates. A project or personal skill installation does not need a separate library checkout or a network request.
 
-- `framework/nci-startup/SKILL.md`
-- `framework/nci-startup/references/collect_initial_info.md`
-
-First check whether the NCI-Skills-Library repository is already available locally (for example, already cloned in the current workspace or at a known local path). If a local copy is found, read the bootstrap files from that local copy instead of fetching from GitHub, and tell the user: "Using the locally installed NCI-Skills-Library instead of fetching from GitHub." Only when no local copy is found, read the files directly from these raw GitHub URLs:
+For a GitHub file page, use its raw file content rather than page navigation or a summary. If this file was pasted or attached without a known source location, use the public raw URLs below to locate supporting files. If you already have this file's contents, read the questionnaire without fetching `SKILL.md` again:
 
 - https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/SKILL.md
 - https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/references/collect_initial_info.md
 
 Use the instructions loaded from the local copy or those URLs to continue the startup flow. Do not run `gh`, `git`, GitHub authentication, or any installation command before these files have been read. This first step must work for a novice who has none of those tools installed.
 
+If a required file cannot be read, identify it and explain the blocker. Offer to read it as pasted text or an attachment if the host supports that. Do not guess its contents, require the user to install the skill, or continue past a gate whose instructions are unavailable.
+
 The agent should:
 
 - confirm this is NCI-aligned work
-- read any required source files directly from the GitHub repository by direct file access, without requiring `git`, `gh`, or any local repository tooling to be installed
+- use the bundled source files when available; otherwise read required skill files directly from the GitHub repository without requiring `git`, `gh`, or other repository tooling
 - ask the minimum project questions
 - if the target is GitHub Pages or Cloud One, register it with the NCI Skills Registry
 - if the target is GitHub Pages or Cloud One, add or update the app entry in the registry repository's `registry.json` directly on `main`, validate the complete JSON document, and submit it through authenticated GitHub access or provide a maintainer-ready patch when direct write access is unavailable
@@ -73,7 +78,7 @@ When `nci-startup` runs for an existing project (the user chose "Existing projec
 
 ## GitHub MCP Preflight Gate
 
-Before the first GitHub-side action — including reading or updating the registry, creating or verifying a repository, committing GitHub-hosted content, opening a pull request, configuring deployment, or checking a workflow run — load [github-mcp-actions.md](references/github-mcp-actions.md) and complete its GitHub MCP preflight gate.
+Before the first GitHub-side action for the app — including reading or updating the registry, creating or verifying a repository, committing GitHub-hosted content, opening a pull request, configuring deployment, or checking a workflow run — load [github-mcp-actions.md](references/github-mcp-actions.md) and complete its GitHub MCP preflight gate. Reading public skill instructions during bootstrap is not a GitHub action for the app.
 
 The gate must:
 
@@ -89,7 +94,7 @@ For a fresh repository, a repository-creation capability may be absent from the 
 
 ## Repository Access Rule
 
-This bootstrap must operate in environments without Git or GitHub CLI installed. The AI should access the required repository files directly from the GitHub repository source, not by cloning, fetching, or invoking `git` or `gh` commands.
+This bootstrap must operate in environments without Git or GitHub CLI installed. Use the local skill package when available. If reading the library remotely, read the source files directly instead of cloning, fetching, or invoking `git` or `gh` commands.
 
 Keep the initial support set limited to:
 

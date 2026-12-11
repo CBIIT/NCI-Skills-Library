@@ -1,13 +1,6 @@
 # NCI Startup Questions
 
-Load this file after the startup bootstrap when you need the minimal questionnaire.
-
-This questionnaire is loaded directly from the GitHub repository before any local setup. Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking these questions, read the required files from these raw URLs:
-
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/SKILL.md
-- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/references/collect_initial_info.md
-
-Do not run `gh`, `git`, GitHub authentication, or any installation command before the direct URL reads are complete. Do not require `git`, `gh`, or other repo tooling to be installed in the current environment.
+Load this file using the [startup bootstrap](../SKILL.md) before checking dependencies or asking the project questions. If this file was loaded from the installed skill, do not fetch another copy from GitHub.
 
 First say to the user:
 
@@ -29,23 +22,9 @@ Example format:
 
 Then the user may respond with either "1" or "Fresh repo".
 
-Before any installation starts, the system must check the environment and notify the user about required dependencies. The first step is a dependency check, not installation.
-
-The tool must explicitly check whether the following are present: Python, Git, GitHub CLI, and any runtime or CLI tooling required by the selected stack. A GitHub account and membership in the CBIIT GitHub Organization are helpful but are not prerequisites for creating the app or preparing its registry entry. Check for GitHub authentication only when the user wants the system to submit the registry change directly.
-
-If required tools are missing, the system must tell the user exactly what is missing and what it will install before proceeding. Example notification:
-
-"Before we begin building, I need to check your environment. We found that the following dependencies are missing: Python, Git, and GitHub CLI. We will install these first, then continue with the Hello, World app and registry setup."
-
-If the user chooses Python and Python is not installed on the machine, the system must tell the user up front: "Python is not installed on this machine. We can install it for you before continuing with the Hello, World app."
-
-If the user does not have a GitHub account, the system must tell them up front: "A GitHub account or CBIIT GitHub Organization membership is not required to build the app. I can prepare and validate the registry.json change locally. To submit it directly, you will need GitHub authentication or an NCI registry maintainer can submit the prepared change for you."
-
 When the registry phase begins for a GitHub Pages or Cloud One target, explain that direct registration requires GitHub credentials because the validated app entry must be written to `registry.json` in the NCI Skills Registry. If credentials are unavailable, mark the app **Unregistered for now**, preserve the validated registry change for later submission, and continue with local build work. For a local-only target, skip registration and do not request GitHub credentials.
 
 Before asking for identity information, resolve it from the current session, workspace metadata, authenticated provider context, GitHub profile, repository owner, or available local user metadata. Use the first reliable result, including a reliably discovered NIH email address, without asking the user to confirm it again. Do not ask "Who are you?" when the identity can be discovered. Never infer or guess an NIH email address.
-
-Only after this dependency summary is shown and confirmed should the system begin installation or implementation.
 
 Then proceed with Question 1.
 
@@ -60,6 +39,12 @@ Required questions, in order:
 Immediately after the user answers Question 2, rename the current chat, task, or thread to the project name when the host provides a title-setting capability. Use the human-facing project name exactly, not the repository-safe form or the `nci-ai-` repository name. Perform the rename before asking Question 3. Treat it as best-effort: if title-setting is unavailable or fails, continue the questionnaire without interrupting the user.
 
 Repository naming: when this system creates a new GitHub repository for a fresh project, prefix the repository name with `nci-ai-` (for example, `nci-ai-page-name-with-dashes`) to mark it as generated through this AI-assisted system. Only the repository name carries the prefix; keep the project name, page title, and registry application name unprefixed. Do not rename or re-prefix an existing repository for an existing project.
+
+### Check requirements after choosing the app type and target
+
+Use the agent's tools to check the selected stack before installing or building anything. If the user has no language preference, use a supported runtime that is already installed if possible. Check Git or GitHub CLI only if an operation actually requires it; neither is a prerequisite for the local-only baseline. For GitHub operations, apply the GitHub MCP preflight before proposing any CLI fallback.
+
+Tell the user what is needed and what is missing. For example: "This app needs Python, but it isn't installed. I can install it for you before building the app." Get confirmation before installation or implementation. Run approved setup through the agent's tools instead of asking the user to enter terminal commands. If the agent can't install a required tool, offer a graphical installer where available or report the blocker.
 
 After the initial questions are answered, explain what happens next:
 
