@@ -40,7 +40,7 @@ This skill does not yet target:
 - app name
 - desired runtime or language
 - local or AWS target
-- project directory derived from the project name
+- project directory, chosen automatically by the [project folder location](../SKILL.md#project-folder-location) rule; never ask the user where to create it
 - whether the repo is fresh or existing
 - optional NCI constraints or security notes
 

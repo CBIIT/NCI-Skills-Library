@@ -18,6 +18,20 @@ Guide the user through chat. The agent runs any necessary commands through its t
 
 Reading this file through a chat link, paste, or attachment is a supported entry point; no skill installation is required. If the host needs a local project folder before it can edit or run files, guide the user through its folder picker. Do not send the user to clone a repository, extract a ZIP, or install the skill.
 
+### Project folder location
+
+For a fresh project, choose the local project folder automatically. Never ask the user where to create it.
+
+- **Folder name:** use the project name in lowercase kebab-case, for example `testing-101`. Do not add the `nci-ai-` repository prefix to the local folder.
+- **Location:** use the first rule that applies.
+  1. If the open workspace folder is empty, ignoring hidden entries such as `.git`, `.vscode`, and `.DS_Store`, build the project directly in it.
+  2. If the open workspace folder is not itself a project but holds other folders or projects, create `<workspace>/<folder-name>`. A folder is a project if it is a Git repository or has project files such as `package.json`, `pyproject.toml`, `requirements.txt`, `pom.xml`, or `template.yaml` at its top level.
+  3. Otherwise, create `~/nci-projects/<folder-name>`. This applies when the workspace is itself another project or no folder is open. Never nest a new project inside another project or Git repository.
+- **Collisions:** if the chosen folder already exists and is not empty, add `-2`, `-3`, and so on. Never write into or overwrite an existing folder.
+- **Tell, don't ask:** state the chosen path in one sentence and continue, for example "I'll create the project in `~/nci-projects/testing-101`." Use a different location only if the user names one.
+- For an existing project, use the open workspace folder as the project folder.
+- If the host cannot edit files outside the open workspace, create the folder and then guide the user to open it with the host's folder picker.
+
 Whenever the workflow needs to open a web page, use the IDE's integrated browser or preview surface. Do not launch an external system browser. For the local Hello World gate, keep the integrated browser page open until the user verifies the page; close it only after that verification is complete. For Cloud One deployment, skip IAM login when the GitHub OIDC deploy role is already configured; use the integrated browser only for account or role setup.
 
 If the agent can't open the preview itself, keep the local server running and guide the user to open its running URL in an integrated browser or preview on the same machine, for example via **View > Browser** in VS Code. If no such preview is available, report that visual verification is blocked. Do not treat a smoke test as the user's visual confirmation or continue to deployment without it.

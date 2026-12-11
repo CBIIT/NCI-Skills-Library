@@ -91,6 +91,17 @@ class GitHubCliGuardrailTest(unittest.TestCase):
             with self.subTest(path=relative_path):
                 self.assertIn(anchor, self.read(relative_path))
 
+    def test_project_folder_is_chosen_without_asking(self):
+        startup = self.read("framework/nci-startup/SKILL.md")
+        self.assertIn("### Project folder location", startup)
+        self.assertIn("Never ask the user where to create it.", startup)
+        self.assertIn("~/nci-projects/<folder-name>", startup)
+
+        for name in ["web-app", "api", "cli", "mcp-server"]:
+            relative_path = f"framework/nci-startup/references/hello-world-{name}.md"
+            with self.subTest(path=relative_path):
+                self.assertIn("(../SKILL.md#project-folder-location)", self.read(relative_path))
+
     def test_java_deployment_skill_uses_shared_foundation(self):
         java_skill = self.read("framework/cicd/cloud-one-java-deploy.md")
 
