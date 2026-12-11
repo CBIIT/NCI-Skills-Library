@@ -9,24 +9,33 @@ class GitHubMcpGuardrailTest(unittest.TestCase):
     def read(self, relative_path):
         return (ROOT / relative_path).read_text(encoding="utf-8")
 
-    def test_startup_requires_fail_closed_mcp_preflight(self):
+    def test_startup_uses_github_cli_without_mcp_or_fallback_prompts(self):
         startup = self.read("framework/nci-startup/SKILL.md")
-
-        self.assertIn("## GitHub MCP Preflight Gate", startup)
-        self.assertIn("Discover all currently callable GitHub MCP tools", startup)
-        self.assertIn("Build and report a per-operation capability matrix", startup)
-        self.assertIn("Never silently fall back", startup)
-        self.assertIn("one preflight fallback request", startup)
-        self.assertIn("immediately verify it through the MCP repository-read tool", startup)
-
-    def test_questionnaire_enforces_gate_before_registry(self):
         questionnaire = self.read("framework/nci-startup/references/collect_initial_info.md")
+        cli_actions = self.read("framework/nci-startup/references/github-cli-actions.md")
 
-        self.assertIn("Before the registry phase", questionnaire)
-        self.assertIn("per-operation capability matrix", questionnaire)
-        self.assertIn("Never silently switch", questionnaire)
-        self.assertIn("one preflight fallback request", questionnaire)
-        self.assertIn("new repository returns `404`", questionnaire)
+        self.assertIn("Use GitHub CLI (`gh`) for every GitHub-side action", startup)
+        self.assertIn("MCP servers are not authorized", startup)
+        self.assertIn("Use GitHub CLI (`gh`) for the registry phase", questionnaire)
+        self.assertIn("gh auth login --hostname github.com --git-protocol https --web", cli_actions)
+
+    def test_startup_package_has_no_github_mcp_gate(self):
+        forbidden = [
+            "GitHub MCP",
+            "MCP Preflight",
+            "preflight fallback request",
+            "acknowledged fallback",
+            "fallback acknowledgment",
+            "MCP-first",
+            "through MCP",
+            "plan_json_patch",
+            "github-mcp-actions",
+        ]
+        for path in sorted((ROOT / "framework/nci-startup").rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            for phrase in forbidden:
+                with self.subTest(path=path.relative_to(ROOT), phrase=phrase):
+                    self.assertNotIn(phrase, text)
 
     def test_github_skill_defines_discovery_and_fallback_controls(self):
         skill = self.read("framework/technology/github/github-mcp-actions.md")

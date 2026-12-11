@@ -76,21 +76,13 @@ For Web Page, REST API Interface, and MCP Server types, follow the [App Dashboar
 
 When `nci-startup` runs for an existing project (the user chose "Existing project", or the working directory already holds a web app, REST API, or MCP server), do not build a Hello, World baseline. After inspecting the project and collecting the remaining answers, follow the [App Dashboard](references/app-dashboard.md) procedure's "Existing projects: install or upgrade" path: install the dashboard if the project has none, upgrade it if it has an older template, or verify it if it is current. Show the plan and get the user's confirmation before changing files, make only additive changes, keep the project's existing routes and tests passing, and verify locally before any deployment. Local command-line scripts are excluded.
 
-## GitHub MCP Preflight Gate
+## GitHub Actions Use GitHub CLI
 
-Before the first GitHub-side action for the app — including reading or updating the registry, creating or verifying a repository, committing GitHub-hosted content, opening a pull request, configuring deployment, or checking a workflow run — load [github-mcp-actions.md](references/github-mcp-actions.md) and complete its GitHub MCP preflight gate. Reading public skill instructions during bootstrap is not a GitHub action for the app.
+Use GitHub CLI (`gh`) for every GitHub-side action for the app, including reading or updating the registry through GitHub, creating or verifying a repository, publishing source, opening a pull request, configuring deployment, and checking a workflow run. Follow [github-cli-actions.md](references/github-cli-actions.md).
 
-The gate must:
+MCP servers are not authorized for this workflow. Do not discover, call, or test any MCP server or MCP tool, even if one is available in the session. Do not ask the user to choose a GitHub mechanism or approve a fallback.
 
-1. Discover all currently callable GitHub MCP tools, including deferred tools exposed through the environment's equivalent of tool search or callable-tool inventory.
-2. Inspect the connected GitHub App accounts and installations when those tools are available.
-3. Verify MCP access to every existing target repository, beginning with `CBIIT/NCI-Skills-Registry` for a registered cloud or GitHub Pages target.
-4. Build and report a per-operation capability matrix identifying which planned GitHub actions are supported and access-verified through MCP.
-5. Use MCP for every supported, access-verified GitHub action.
-
-This gate is fail-closed. Never silently fall back to `gh`, `git`, or raw GitHub HTTP calls. Consolidate all known unsupported or access-blocked operation classes into one preflight fallback request so the user is not asked repeatedly. State each exact operation, the missing MCP capability or repository-access failure, and the proposed fallback mechanism. Wait for the user to acknowledge that consolidated fallback plan before executing it, using the required bold request between `####` lines. Ask again only if a materially different fallback becomes necessary later.
-
-For a fresh repository, a repository-creation capability may be absent from the MCP server. After an acknowledged fallback creates the repository, immediately verify it through the MCP repository-read tool. If that check returns `404` and the GitHub App installation uses selected repositories, stop and ask the user or an organization administrator to add the repository to the installation. Do not use CLI for later MCP-supported actions while repository access remains unresolved.
+Check that GitHub CLI is installed and signed in only immediately before the first GitHub-side action. If it is missing or signed out, explain why it is needed and, with approval, install it or start the browser sign-in through the agent's tools. If the user can't sign in or lacks access, continue with the local work and the documented unregistered or maintainer-patch path.
 
 ## Repository Access Rule
 
@@ -109,6 +101,6 @@ See also:
 - [NCI Skill Registration](references/nci-skill-registration.md)
 - [Hello World Web App](references/hello-world-web-app.md)
 - [App Dashboard](references/app-dashboard.md)
-- [GitHub MCP Actions](references/github-mcp-actions.md)
+- [GitHub CLI Actions](references/github-cli-actions.md)
 - [NCI-Skills-Library](https://github.com/CBIIT/NCI-Skills-Library)
 - [NCI Skills Registry](https://github.com/CBIIT/NCI-Skills-Registry)

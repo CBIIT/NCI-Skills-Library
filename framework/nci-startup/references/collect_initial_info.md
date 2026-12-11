@@ -42,7 +42,7 @@ Repository naming: when this system creates a new GitHub repository for a fresh 
 
 ### Check requirements after choosing the app type and target
 
-Use the agent's tools to check the selected stack before installing or building anything. If the user has no language preference, use a supported runtime that is already installed if possible. Check Git or GitHub CLI only if an operation actually requires it; neither is a prerequisite for the local-only baseline. For GitHub operations, apply the GitHub MCP preflight before proposing any CLI fallback.
+Use the agent's tools to check the selected stack before installing or building anything. If the user has no language preference, use a supported runtime that is already installed if possible. Check Git or GitHub CLI only if an operation actually requires it; neither is a prerequisite for the local-only baseline. Use GitHub CLI for GitHub operations and check it only when the first GitHub-side action is needed.
 
 Tell the user what is needed and what is missing. For example: "This app needs Python, but it isn't installed. I can install it for you before building the app." Get confirmation before installation or implementation. Run approved setup through the agent's tools instead of asking the user to enter terminal commands. If the agent can't install a required tool, offer a graphical installer where available or report the blocker.
 
@@ -78,11 +78,7 @@ Then do this:
 - if GitHub Pages was selected, prepare the repository for GitHub Pages and deploy the static site there
 - if AWS Lambda / managed service was selected, load the shared [cloud-one-deploy.md](cloud-one-deploy.md) foundation and invoke the deployment procedure matching the selected language: [cloud-one-python-deploy.md](cloud-one-python-deploy.md) for Python, [cloud-one-nodejs-deploy.md](cloud-one-nodejs-deploy.md) for Node.js, or [cloud-one-java-deploy.md](cloud-one-java-deploy.md) for Java. Deploy only to the Cloud One Development non-production tier through `https://iam.cancer.gov/`
 
-Before the registry phase or any other GitHub-side action, load [github-mcp-actions.md](github-mcp-actions.md) and complete its GitHub MCP preflight gate. Do not begin registry submission, repository creation, GitHub environment configuration, pull-request work, or workflow inspection until the per-operation capability matrix has been reported.
-
-Use MCP for every supported, access-verified action. Never silently switch to `gh`, `git`, or raw GitHub HTTP calls. Consolidate all known unsupported or access-blocked operation classes into one preflight fallback request: report each exact capability or access gap and its proposed fallback, then wait for one user acknowledgment covering that stated plan. Ask again only if a materially different fallback is discovered later.
-
-For a newly created repository, immediately verify access through the MCP repository-read tool. If the connected GitHub App uses selected repositories and the new repository returns `404`, pause the GitHub workflow until the repository is added to that installation and MCP access is verified.
+Use GitHub CLI (`gh`) for the registry phase and every other GitHub-side action, following [github-cli-actions.md](github-cli-actions.md). Do not use or test any MCP server or MCP tool, and do not ask the user about fallback mechanisms. Check that `gh` is installed and signed in immediately before the first GitHub-side action, not during bootstrap or for a local-only target.
 
 Only support local execution, GitHub Pages, and AWS Lambda / managed-service environments in this phase.
 Do not ask about ServiceNow, Snowflake, or Power Platform yet.

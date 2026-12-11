@@ -1,6 +1,6 @@
 ---
 name: cloud-one-github-actions-java-lambda-deployment
-description: 'Deploy a Java 21 Maven Lambda application to NCI Cloud One Development through GitHub Actions and AWS SAM. Use for Java applications that need the shared Cloud One OIDC, permission-boundary, MCP-first GitHub, dry-run, registry, and verification controls. Do not use for Python or Node.js applications or production deployment.'
+description: 'Deploy a Java 21 Maven Lambda application to NCI Cloud One Development through GitHub Actions and AWS SAM. Use for Java applications that need the shared Cloud One OIDC, permission-boundary, GitHub CLI, dry-run, registry, and verification controls. Do not use for Python or Node.js applications or production deployment.'
 argument-hint: 'Provide app name, GitHub repository (owner/repo), and Cloud One Development account'
 user-invocable: true
 ---
@@ -220,7 +220,7 @@ sam build
 
 Require `mvn -version` to report Java 21. Start the local HTTP server or test harness, load the root through `http://localhost`, and require HTTP 200 from `/health`.
 
-Then follow the shared foundation to verify or create the deploy role, configure and read back the GitHub `dev` environment, publish the source through MCP, run and inspect the dry deployment, execute the reviewed change set, smoke-test the exact Function URL root and `/health`, and reconcile the existing registry entry.
+Then follow the shared foundation to verify or create the deploy role, configure and read back the GitHub `dev` environment, publish the source with GitHub CLI and git, run and inspect the dry deployment, execute the reviewed change set, smoke-test the exact Function URL root and `/health`, and reconcile the existing registry entry.
 
 ## Java-specific failure checks
 
