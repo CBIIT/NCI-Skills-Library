@@ -23,12 +23,12 @@ Reading this file through a chat link, paste, or attachment is a supported entry
 For a fresh project, choose the local project folder automatically. Never ask the user where to create it.
 
 - **Folder name:** use the project name in lowercase kebab-case, for example `testing-101`. Do not add the `nci-ai-` repository prefix to the local folder.
+- **Launch folder:** the folder the agent was started from, which is the open IDE workspace folder or the agent's working directory.
 - **Location:** use the first rule that applies.
-  1. If the open workspace folder is empty, ignoring hidden entries such as `.git`, `.vscode`, and `.DS_Store`, build the project directly in it.
-  2. If the open workspace folder is not itself a project but holds other folders or projects, create `<workspace>/<folder-name>`. A folder is a project if it is a Git repository or has project files such as `package.json`, `pyproject.toml`, `requirements.txt`, `pom.xml`, or `template.yaml` at its top level.
-  3. Otherwise, create `~/nci-projects/<folder-name>`. This applies when the workspace is itself another project or no folder is open. Never nest a new project inside another project or Git repository.
+  1. If the launch folder is empty, ignoring hidden entries such as `.git`, `.vscode`, and `.DS_Store`, build the project directly in it.
+  2. Otherwise, create `~/Code/CBIIT/<folder-name>` (on Windows, `%USERPROFILE%\Code\CBIIT\<folder-name>`). Create `~/Code/CBIIT` if it doesn't exist. Never nest a new project inside the launch folder or any other project or Git repository.
 - **Collisions:** if the chosen folder already exists and is not empty, add `-2`, `-3`, and so on. Never write into or overwrite an existing folder.
-- **Tell, don't ask:** state the chosen path in one sentence and continue, for example "I'll create the project in `~/nci-projects/testing-101`." Use a different location only if the user names one.
+- **Tell, don't ask:** state the chosen path in one sentence and continue, for example "I'll create the project in `~/Code/CBIIT/testing-101`." Use a different location only if the user names one.
 - For an existing project, use the open workspace folder as the project folder.
 - If the host cannot edit files outside the open workspace, create the folder and then guide the user to open it with the host's folder picker.
 
@@ -52,11 +52,12 @@ After loading the bootstrap files, read the current NCI Skills Registry `registr
 
 Immediately tell the user, in bold: **"We need to fetch the appropriate files to inform the startup."**
 
-Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking project questions, read this `SKILL.md` and the [startup questionnaire](references/collect_initial_info.md). Resolve links relative to this file's location: the local skill folder for a local copy, or its source URL for a remote read. Use the same source for other required references and templates. A project or personal skill installation does not need a separate library checkout or a network request.
+Before checking dependencies, configuring GitHub CLI, requesting sign-in, installing tools, or asking project questions, read this `SKILL.md`, the [startup assumptions](ASSUMPTIONS.md), and the [startup questionnaire](references/collect_initial_info.md). The assumptions file decides when the agent may stop for the user; follow it over any other wording that suggests asking for confirmation. Resolve links relative to this file's location: the local skill folder for a local copy, or its source URL for a remote read. Use the same source for other required references and templates. A project or personal skill installation does not need a separate library checkout or a network request.
 
-For a GitHub file page, use its raw file content rather than page navigation or a summary. If this file was pasted or attached without a known source location, use the public raw URLs below to locate supporting files. If you already have this file's contents, read the questionnaire without fetching `SKILL.md` again:
+For a GitHub file page, use its raw file content rather than page navigation or a summary. If this file was pasted or attached without a known source location, use the public raw URLs below to locate supporting files. If you already have this file's contents, read the assumptions and questionnaire without fetching `SKILL.md` again:
 
 - https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/SKILL.md
+- https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/ASSUMPTIONS.md
 - https://raw.githubusercontent.com/CBIIT/NCI-Skills-Library/main/framework/nci-startup/references/collect_initial_info.md
 
 Use the instructions loaded from the local copy or those URLs to continue the startup flow. Do not run `gh`, `git`, GitHub authentication, or any installation command before these files have been read. This first step must work for a novice who has none of those tools installed.
@@ -88,7 +89,7 @@ For Web Page, REST API Interface, and MCP Server types, follow the [App Dashboar
 
 ### Existing projects get the dashboard too
 
-When `nci-startup` runs for an existing project (the user chose "Existing project", or the working directory already holds a web app, REST API, or MCP server), do not build a Hello, World baseline. After inspecting the project and collecting the remaining answers, follow the [App Dashboard](references/app-dashboard.md) procedure's "Existing projects: install or upgrade" path: install the dashboard if the project has none, upgrade it if it has an older template, or verify it if it is current. Show the plan and get the user's confirmation before changing files, make only additive changes, keep the project's existing routes and tests passing, and verify locally before any deployment. Local command-line scripts are excluded.
+When `nci-startup` runs for an existing project (the user chose "Existing project", or the working directory already holds a web app, REST API, or MCP server), do not build a Hello, World baseline. After inspecting the project and collecting the remaining answers, follow the [App Dashboard](references/app-dashboard.md) procedure's "Existing projects: install or upgrade" path: install the dashboard if the project has none, upgrade it if it has an older template, or verify it if it is current. Describe the plan in a progress update and proceed without waiting for approval, make only additive changes, keep the project's existing routes and tests passing, and verify locally before any deployment. Local command-line scripts are excluded.
 
 ## GitHub Actions Use GitHub CLI
 
@@ -96,7 +97,7 @@ Use GitHub CLI (`gh`) for every GitHub-side action for the app, including readin
 
 MCP servers are not authorized for this workflow. Do not discover, call, or test any MCP server or MCP tool, even if one is available in the session. Do not ask the user to choose a GitHub mechanism or approve a fallback.
 
-Check that GitHub CLI is installed and signed in only immediately before the first GitHub-side action. If it is missing or signed out, explain why it is needed and, with approval, install it or start the browser sign-in through the agent's tools. If the user can't sign in or lacks access, continue with the local work and the documented unregistered or maintainer-patch path.
+Check that GitHub CLI is installed and signed in only immediately before the first GitHub-side action. If it is missing or signed out, say in one sentence why it is needed, then install it or start the browser sign-in through the agent's tools without asking first; the host's permission prompt is the approval. If the user can't sign in or lacks access, continue with the local work and the documented unregistered or maintainer-patch path.
 
 ## Repository Access Rule
 

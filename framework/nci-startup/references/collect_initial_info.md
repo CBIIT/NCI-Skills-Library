@@ -46,7 +46,7 @@ Repository naming: when this system creates a new GitHub repository for a fresh 
 
 Use the agent's tools to check the selected stack before installing or building anything. If the user has no language preference, use a supported runtime that is already installed if possible. Check Git or GitHub CLI only if an operation actually requires it; neither is a prerequisite for the local-only baseline. Use GitHub CLI for GitHub operations and check it only when the first GitHub-side action is needed.
 
-Tell the user what is needed and what is missing. For example: "This app needs Python, but it isn't installed. I can install it for you before building the app." Get confirmation before installation or implementation. Run approved setup through the agent's tools instead of asking the user to enter terminal commands. If the agent can't install a required tool, offer a graphical installer where available or report the blocker.
+Tell the user in one sentence what is missing and that you're installing it, for example: "Python isn't installed, so I'm installing it now." Do not ask for confirmation before installing tools or dependencies or building the app; follow [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking). Run setup through the agent's tools instead of asking the user to enter terminal commands. If the agent can't install a required tool, offer a graphical installer where available or report the blocker.
 
 After the initial questions are answered, explain what happens next:
 

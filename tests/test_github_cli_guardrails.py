@@ -95,12 +95,32 @@ class GitHubCliGuardrailTest(unittest.TestCase):
         startup = self.read("framework/nci-startup/SKILL.md")
         self.assertIn("### Project folder location", startup)
         self.assertIn("Never ask the user where to create it.", startup)
-        self.assertIn("~/nci-projects/<folder-name>", startup)
+        self.assertIn("~/Code/CBIIT/<folder-name>", startup)
+        self.assertNotIn("~/nci-projects", startup)
 
         for name in ["web-app", "api", "cli", "mcp-server"]:
             relative_path = f"framework/nci-startup/references/hello-world-{name}.md"
             with self.subTest(path=relative_path):
                 self.assertIn("(../SKILL.md#project-folder-location)", self.read(relative_path))
+
+    def test_routine_setup_does_not_ask_for_permission(self):
+        startup = self.read("framework/nci-startup/SKILL.md")
+        self.assertIn("[startup assumptions](ASSUMPTIONS.md)", startup)
+        self.assertIn("nci-startup/ASSUMPTIONS.md", startup)
+        self.assertIn("### Routine work done without asking", self.read("framework/nci-startup/ASSUMPTIONS.md"))
+
+        forbidden = [
+            "ask for permission to install",
+            "offer installation before continuing",
+            "Get confirmation before installation",
+            "with approval, install it",
+            "get the user's confirmation before",
+        ]
+        for path in sorted((ROOT / "framework/nci-startup").rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            for phrase in forbidden:
+                with self.subTest(path=path.relative_to(ROOT), phrase=phrase):
+                    self.assertNotIn(phrase, text)
 
     def test_java_deployment_skill_uses_shared_foundation(self):
         java_skill = self.read("framework/cicd/cloud-one-java-deploy.md")

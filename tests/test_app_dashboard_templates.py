@@ -34,7 +34,7 @@ class DashboardTemplateVersionTest(unittest.TestCase):
             "DASHBOARD_TEMPLATE_VERSION",
             "templateVersion",
             "verify only",
-            "Show the plan first",
+            "Describe the plan",
             "sam-dashboard-ops.yaml",
             "DASHBOARD_SAMPLE_DATA",
             "not_applicable",

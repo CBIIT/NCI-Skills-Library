@@ -114,8 +114,8 @@ Run this when `nci-startup` is invoked inside a project that already exists (the
    - A dashboard without `DASHBOARD_TEMPLATE_VERSION`: version 1, **upgrade**.
    - `DASHBOARD_TEMPLATE_VERSION` below the library's: **upgrade**.
    - Same version: **verify only**; run the checklist and report.
-   - A `/dashboard` or `/api/dashboard` route the project wrote itself (no template markers): stop and ask the user whether to replace it or keep it and report the contract gaps.
-3. **Show the plan first.** List the files to be added or replaced and the routes and resources to be added. State that existing routes, including `/health`, are not changed, and get the user's confirmation before editing a project they did not just create.
+   - A `/dashboard` or `/api/dashboard` route the project wrote itself (no template markers): keep it unchanged and report how it differs from the dashboard contract.
+3. **Describe the plan.** List the files to be added or replaced and the routes and resources to be added in a progress update. State that existing routes, including `/health`, are not changed, then proceed without waiting for approval.
 4. **Work additively.** Add or replace only the template files and the single registration call, and leave other project code alone. For an **upgrade**, replace the template files wholesale (the templates are generated code), keep `dashboard.config.json` and any `health_checks` function the project wrote, and add `ops_status.make_reader()` as the new argument. Merge, never overwrite, the project's `template.yaml`, deploy workflow, and test files.
 5. **Make `/health` meaningful.** If `/health` only returns a constant, add a real dependency check to it and to `health_checks`, with plain-words descriptions. This is the one behavior change to `/health`: its success response stays HTTP 200 with the same body keys, and it returns HTTP 503 only when a dependency fails. Say so in the plan.
 6. **Wire the deploy.** If the project deploys to Cloud One, merge `python/sam-dashboard-ops.yaml`, add `OPS_TABLE` and the `ops-status-read` policy to the app function, and add the workflow permissions and the dependency-audit step described in the Cloud One deployment foundation. If it does not deploy to Cloud One, skip the probe and leave Operational Status as "Not Applicable".
@@ -150,7 +150,7 @@ After a successful deployment, the registry entry gets `dashboardApiUrl`, the ab
 - [ ] A dashboard test exists and its result appears in the Test cases section.
 - [ ] No secrets or sensitive values appear in the payload or snapshot.
 - [ ] Locally, Operational Status reads "Not Applicable", and with `DASHBOARD_SAMPLE_DATA` the page shows the SAMPLE DATA banner; with `AWS_LAMBDA_FUNCTION_NAME` set, sample data is ignored.
-- [ ] For an existing project: the project's own tests and routes still pass, and the user confirmed the plan before files were changed.
+- [ ] For an existing project: the project's own tests and routes still pass, and the plan was described before files were changed.
 - [ ] After deployment, both URLs return HTTP 200 on the deployed endpoint, the probe has reported at least once, and `dashboardApiUrl` is in the registry entry.
 
 ## Related

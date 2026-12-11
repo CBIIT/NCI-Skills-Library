@@ -59,8 +59,7 @@ Return:
 
 - Do not use secrets or credentials in the API.
 - Do not invent production settings or cloud config.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - For a Python Hello World API, use Flask automatically. Do not ask the user to choose a Python framework.
 - For a Node.js Hello World API, use Express automatically.
 - Keep the implementation small and intentionally minimal.
@@ -70,7 +69,7 @@ Return:
 
 1. Confirm the app name, language, and target environment. If the language is Python, select Flask automatically.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal REST API structure.
 5. Use the simplest working implementation for the selected stack.
 6. Expose a `GET /` root route returning a JSON payload with a `message` field of `Hello, World` plus the standard metadata variables, and a `GET /health` route returning HTTP 200 with a JSON status payload.

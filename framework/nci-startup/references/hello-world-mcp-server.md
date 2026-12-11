@@ -59,8 +59,7 @@ Return:
 
 - Do not use secrets or credentials in the server.
 - Do not invent production settings or cloud config.
-- If the chosen runtime is not installed, tell the user before continuing.
-- If the user chooses Python and Python is not installed, install it first or ask for permission to install it.
+- If the chosen runtime is not installed, say so in one sentence and install it without asking first; see [Routine work done without asking](../ASSUMPTIONS.md#routine-work-done-without-asking).
 - For a Python Hello World MCP server, use the official MCP Python SDK (`mcp`) automatically. Do not ask the user to choose a different Python MCP framework.
 - For a Node.js Hello World MCP server, use the official MCP TypeScript SDK (`@modelcontextprotocol/sdk`) automatically.
 - Keep the implementation small and intentionally minimal: one server exposing exactly one tool.
@@ -70,7 +69,7 @@ Return:
 
 1. Confirm the app name, language, and target environment.
 2. Check whether the selected runtime is installed.
-3. If a required runtime is missing, tell the user and offer installation before continuing.
+3. If a required runtime is missing, install it and tell the user in one sentence.
 4. Create the minimal MCP server structure.
 5. Use the simplest working implementation for the selected stack.
 6. Expose exactly one tool named `hello_world` that accepts no required arguments and returns the text `Hello, World` along with the standard metadata variables.
