@@ -1,6 +1,6 @@
 ---
 name: nci-skill-registration
-description: Use this skill when an NCI skill needs to register itself with the NCI Skills Registry or update its registration after a major change. It helps skill owners and agents prepare and validate a registry.json change for direct main-branch submission or maintainer handoff.
+description: Use this skill when an NCI skill needs to register itself with the NCI Skills Registry or update its registration after a major change. It helps skill owners and agents prepare and validate a registry.json change and submit it as a pull request for registry maintainer review.
 author: CBIIT
 subject_matter_expert: CBIIT
 Language: Markdown, JSON
@@ -42,7 +42,7 @@ Do not use this skill when:
 - Optional major-change summary and release notes.
 - Optional `dashboardApiUrl`: the absolute HTTP(S) URL of the deployed app's `/api/dashboard` endpoint (see [app-dashboard](app-dashboard.md)). Record it only after the deployed endpoint returned HTTP 200 with a valid payload. Omit it for local-only or not-yet-deployed apps, and for CLI scripts.
 
-GitHub Organization membership is not required for app creation or for preparing a registry entry. It is only required if the authenticated user must write directly to the CBIIT-owned repository.
+GitHub Organization membership is not required for app creation or for preparing a registry entry. Users without write access to the CBIIT-owned registry submit their pull request from a personal fork.
 
 ## Starter Questions for the First Registration
 
@@ -70,8 +70,8 @@ Use these questions to bootstrap the first registry entry for a new NCI app or s
 1. Read the current registry file directly before making changes. Use the raw source URL `https://raw.githubusercontent.com/CBIIT/NCI-Skills-Registry/main/registry.json`; do not require a local clone, `git`, or `gh` for this first read.
 2. Parse `registry.json` as JSON, locate the existing entry by stable skill identifier, and add a new entry or prepare the smallest update. Never overwrite an existing entry or create a duplicate identifier.
 3. Validate the complete JSON document against the registry schema before submission. Preserve formatting and unrelated entries.
-4. If the user has authenticated GitHub write access, update `registry.json` directly on the NCI Skills Registry `main` branch. Do not create a separate branch or pull request for this startup registration. Do not claim it was committed until GitHub confirms the operation.
-5. If the user has no GitHub account or no write access to the CBIIT organization, save the validated `registry.json` change as a reviewable patch and provide it to an NCI registry maintainer for submission. Do not require the user to join the CBIIT organization just to build or register the app.
+4. Submit the change on its own branch as a pull request, following [Submit a registry change through a pull request](github-cli-actions.md#submit-a-registry-change-through-a-pull-request). Never write to the registry's `main` branch. This is fixed policy, so do not ask the user which branch to use, whether to push to `main`, or whether to open a pull request.
+5. If the user cannot sign in to GitHub, keep the validated `registry.json` change as a reviewable patch, mark the app **Unregistered for now**, and continue. Do not require the user to join the CBIIT organization just to build or register the app; users without write access submit the pull request from a fork.
 6. If the registry repository uses a different default branch or file location, discover and confirm that location before writing; do not silently assume a path that cannot be read.
 
 ### AWS Lambda / managed-service questions
@@ -97,7 +97,7 @@ Use these questions to bootstrap the first registry entry for a new NCI app or s
 Return:
 1. A validated registry entry or the minimal update required for the existing entry.
 2. A concise summary of whether the entry was created or updated and why.
-3. The registry `main` branch commit confirmation, when authenticated repository automation is available.
+3. The registry pull request link and its status, or the reason the change is still a local patch.
 4. Assumptions, risks, and any missing required information.
 
 Never claim that a registry change was committed or merged unless the operation was confirmed by the GitHub API or repository tooling.
@@ -111,8 +111,8 @@ Never claim that a registry change was committed or merged unless the operation 
 6. For `local-only`, keep environment URLs empty. For every other deployment status, include the URL for each environment that exists and identify environments that are not yet deployed.
 7. Prepare the smallest `registry.json` change possible.
 8. Validate the complete JSON document against the registry schema.
-9. When authenticated repository write access is available, check the changed `registry.json` directly into the NCI Skills Registry `main` branch. Otherwise produce a maintainer-ready patch. Never put credentials in the skill metadata or output.
-10. Report the exact change, validation result, commit confirmation, or maintainer-submission details.
+9. Submit the change as a pull request from a dedicated branch, as described in [github-cli-actions.md](github-cli-actions.md#submit-a-registry-change-through-a-pull-request). If GitHub sign-in is unavailable, keep a reviewable patch instead. Never put credentials in the skill metadata or output.
+10. Report the exact change, validation result, and pull request link, or the location of the saved patch.
 
 ## Quality Checklist
 - [ ] Stable skill ID is present and unchanged.
@@ -130,7 +130,9 @@ Never claim that a registry change was committed or merged unless the operation 
 - [ ] The result distinguishes a prepared change from a committed, merged, or deployed change.
 
 ## Guardrails
-- For this startup registration workflow, commit the validated `registry.json` change directly to the registry repository's `main` branch. Do not create a separate branch.
+- Never commit or push to the registry's `main` branch. Every registry change goes through a pull request that a registry maintainer reviews and merges.
+- Do not merge, approve, or enable auto-merge on a registry pull request you opened, and do not ask the user to choose a branch or merge strategy.
+- Do not wait for the pull request to merge before continuing the startup flow.
 - Do not use or request personal access tokens in skill content.
 - Do not invent an owner, date, URL, version, deployment status, or approval.
 - Do not overwrite a skill's original creation date.

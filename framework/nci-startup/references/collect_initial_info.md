@@ -22,7 +22,7 @@ Example format:
 
 Then the user may respond with either "1" or "Fresh repo".
 
-When the registry phase begins for a GitHub Pages or Cloud One target, explain that direct registration requires GitHub credentials because the validated app entry must be written to `registry.json` in the NCI Skills Registry. If credentials are unavailable, mark the app **Unregistered for now**, preserve the validated registry change for later submission, and continue with local build work. For a local-only target, skip registration and do not request GitHub credentials.
+When the registry phase begins for a GitHub Pages or Cloud One target, explain that registration needs GitHub sign-in because the validated app entry is submitted to the NCI Skills Registry as a pull request. The agent always creates the branch and pull request itself and never writes to the registry's `main` branch; do not ask the user about branches, pull requests, or merging. If sign-in is unavailable, mark the app **Unregistered for now**, preserve the validated registry change for later submission, and continue with local build work. For a local-only target, skip registration and do not request GitHub credentials.
 
 Before asking for identity information, resolve it from the current session, workspace metadata, authenticated provider context, GitHub profile, repository owner, or available local user metadata. Use the first reliable result, including a reliably discovered NIH email address, without asking the user to confirm it again. Do not ask "Who are you?" when the identity can be discovered. Never infer or guess an NIH email address.
 

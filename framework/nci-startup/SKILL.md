@@ -27,7 +27,7 @@ If the agent can't open the preview itself, keep the local server running and gu
 Tell the user this process up front:
 
 1. Collect a small amount of necessary information and keep the questions to a minimum.
-2. If the target is GitHub Pages or Cloud One, register the app with the NCI Skills Registry. This step requires GitHub credentials for direct submission. Explain why GitHub is needed; if credentials are unavailable, mark the app **Unregistered for now**, keep the validated registry change, and continue. For a local-only target, skip registration and do not request GitHub credentials.
+2. If the target is GitHub Pages or Cloud One, register the app with the NCI Skills Registry. The agent submits the registry entry as a pull request on its own branch, so this step needs GitHub sign-in. Explain why GitHub is needed. Never write to the registry's `main` branch, and do not ask the user about branches or pull requests; the agent handles them automatically. If sign-in is unavailable, mark the app **Unregistered for now**, keep the validated registry change, and continue. For a local-only target, skip registration and do not request GitHub credentials.
 3. Build a Hello, World app locally to create and verify the plumbing that the real app will use. Explain this purpose before building.
 4. After the user verifies the running local page, deploy to Cloud One Development non-prod only if the user selected a cloud target.
 5. Start building the real application after the baseline is verified and the registration status is reported.
@@ -55,7 +55,7 @@ The agent should:
 - use the bundled source files when available; otherwise read required skill files directly from the GitHub repository without requiring `git`, `gh`, or other repository tooling
 - reuse clear answers already given in the current conversation and ask only the remaining project questions
 - if the target is GitHub Pages or Cloud One, register it with the NCI Skills Registry
-- if the target is GitHub Pages or Cloud One, add or update the app entry in the registry repository's `registry.json` directly on `main`, validate the complete JSON document, and submit it through authenticated GitHub access or provide a maintainer-ready patch when direct write access is unavailable
+- if the target is GitHub Pages or Cloud One, add or update the app entry in the registry's `registry.json`, validate the complete JSON document, and submit it as a pull request from a dedicated branch (or from a fork when the user lacks write access), following [github-cli-actions.md](references/github-cli-actions.md#submit-a-registry-change-through-a-pull-request); never push to the registry's `main` branch, and keep a reviewable patch only when GitHub sign-in is unavailable
 - create a minimal hello world app to establish and verify the local plumbing
 - start the local server, show the page in the IDE's integrated browser, and wait for the user's explicit verification before continuing
 - verify it runs locally

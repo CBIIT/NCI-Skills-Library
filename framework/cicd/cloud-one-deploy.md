@@ -296,14 +296,14 @@ Web app, REST API, and MCP server projects include the [app-dashboard](../nci-st
 
 ## Reconcile the application registry
 
-After the root, `/health`, `/dashboard`, and `/api/dashboard` checks pass, update an existing application entry in `CBIIT/NCI-Skills-Registry/registry.json` with GitHub CLI:
+After the root, `/health`, `/dashboard`, and `/api/dashboard` checks pass, update the application's registry entry in `CBIIT/NCI-Skills-Registry/registry.json` through a pull request, following [Submit a registry change through a pull request](../nci-startup/references/github-cli-actions.md#submit-a-registry-change-through-a-pull-request). Never commit or push to the registry's `main` branch, and do not ask the user about branches.
 
-1. Read the file and its current blob SHA with `gh api repos/CBIIT/NCI-Skills-Registry/contents/registry.json`.
-2. In a temporary copy, update the one application in `apps` that matches the existing entry. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values, plus `dashboardApiUrl` set to the verified absolute URL of `/api/dashboard`. Set the top-level `updated` field to the current date.
-3. Validate the complete JSON document, then write it with `gh api --method PUT` using the SHA from step 1, as shown in [github-cli-actions.md](../technology/github/github-cli-actions.md).
-4. Read the file again and verify the application entry and top-level date. If the SHA changed before the write, read again and reapply the change instead of overwriting.
+1. Find the entry. Look in `registry.json` on `main` first. If the startup registration pull request for this app is still open, use the entry on that pull request's branch and add this update to the same pull request.
+2. In a temporary copy, update only that application in `apps`. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values, plus `dashboardApiUrl` set to the verified absolute URL of `/api/dashboard`. Set the top-level `updated` field to the current date.
+3. Validate the complete JSON document, then commit it to the pull request branch with `gh api --method PUT`, using the blob SHA read from that branch.
+4. Read the file back from the branch to verify the application entry and top-level date. Report the pull request link. The entry is reconciled once the pull request is open or updated; a registry maintainer merges it.
 
-If no unique registry entry exists, stop and report that startup registration must be completed. Do not append or guess an identity during deployment.
+If no unique entry exists on `main` or in an open registration pull request, stop and report that startup registration must be completed. Do not append or guess an identity during deployment.
 
 ## Shared failure checks
 
@@ -329,5 +329,5 @@ Deployment is complete only when:
 3. The SAM dry run was reviewed before execution.
 4. The execute run succeeded.
 5. The deployed root and health routes return HTTP 200, and for web app, REST API, and MCP server projects so do `/dashboard` and `/api/dashboard`.
-6. The existing registry entry was reconciled and verified, or its absence was reported as a blocker.
+6. The registry entry update was submitted in a pull request and verified on its branch, or the entry's absence was reported as a blocker.
 7. Deployment metadata was recorded without credentials.

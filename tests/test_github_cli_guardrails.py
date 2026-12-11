@@ -58,6 +58,39 @@ class GitHubCliGuardrailTest(unittest.TestCase):
         self.assertIn("## Reconcile the application registry", foundation)
         self.assertIn("gh api --method PUT", foundation)
 
+    def test_registry_changes_use_pull_requests_not_main(self):
+        forbidden = [
+            "branch=main",
+            "directly on `main`",
+            "directly on the NCI Skills Registry `main` branch",
+            "directly to the registry repository's `main` branch",
+            "Do not create a separate branch",
+            "direct main-branch submission",
+        ]
+        paths = [
+            *(ROOT / "framework/nci-startup").rglob("*.md"),
+            *(ROOT / "framework/cicd").glob("cloud-one-*.md"),
+        ]
+        for path in sorted(paths):
+            text = path.read_text(encoding="utf-8")
+            for phrase in forbidden:
+                with self.subTest(path=path.relative_to(ROOT), phrase=phrase):
+                    self.assertNotIn(phrase, text)
+
+        anchor = "#submit-a-registry-change-through-a-pull-request"
+        cli_actions = self.read("framework/nci-startup/references/github-cli-actions.md")
+        self.assertIn("## Submit a registry change through a pull request", cli_actions)
+        self.assertIn("gh pr create -R CBIIT/NCI-Skills-Registry --base main", cli_actions)
+        self.assertIn("gh repo fork CBIIT/NCI-Skills-Registry", cli_actions)
+        for relative_path in [
+            "framework/nci-startup/SKILL.md",
+            "framework/nci-startup/references/nci-skill-registration.md",
+            "framework/nci-startup/references/cloud-one-deploy.md",
+            "framework/cicd/cloud-one-deploy.md",
+        ]:
+            with self.subTest(path=relative_path):
+                self.assertIn(anchor, self.read(relative_path))
+
     def test_java_deployment_skill_uses_shared_foundation(self):
         java_skill = self.read("framework/cicd/cloud-one-java-deploy.md")
 

@@ -19,12 +19,12 @@ Use GitHub CLI (`gh`) for every GitHub-side action in the NCI startup flow. NCI 
 
 Do not check `gh` during bootstrap or for a local-only target. Before the first GitHub-side action:
 
-1. Run `gh --version`. If GitHub CLI is missing, tell the user it is needed for the GitHub step and offer to install it. Use the platform's normal installer after approval, such as `brew install gh` on macOS or `winget install --id GitHub.cli` on Windows. If installation is not possible, report the blocker; for registry registration, continue with the maintainer-ready patch path.
+1. Run `gh --version`. If GitHub CLI is missing, tell the user it is needed for the GitHub step and offer to install it. Use the platform's normal installer after approval, such as `brew install gh` on macOS or `winget install --id GitHub.cli` on Windows. If installation is not possible, report the blocker; for registry registration, keep the validated change as a reviewable patch and mark the app **Unregistered for now**.
 2. Run `gh auth status`. If the user is not signed in, explain that signing in lets the workflow submit the registry change and create or update GitHub resources. After approval, run `gh auth login --hostname github.com --git-protocol https --web` and guide the user through the browser sign-in and one-time code.
 3. Run `gh auth setup-git` before the first push so `git` uses the GitHub CLI credentials.
 4. Verify access to each existing target repository with `gh repo view <owner>/<repo> --json nameWithOwner,viewerPermission`.
 
-If the user has no GitHub account, cannot sign in, or lacks write access, do not ask about alternatives. Keep the validated local change, mark registration **Unregistered for now** when applicable, and continue with the local work.
+If the user has no GitHub account or cannot sign in, do not ask about alternatives. Keep the validated local change, mark registration **Unregistered for now** when applicable, and continue with the local work. Lack of write access to `CBIIT/NCI-Skills-Registry` is not a blocker; submit the registry pull request from a fork.
 
 ## Required inputs
 
@@ -67,14 +67,38 @@ gh workflow run <workflow-file> -R <owner>/<repo> --ref <branch>
 gh run list -R <owner>/<repo> --workflow <workflow-file> --limit 3
 ```
 
-For a direct registry update, write the full validated JSON to a temporary file, base64-encode it, and send it with the SHA you read:
+## Submit a registry change through a pull request
 
-```bash
-gh api --method PUT repos/CBIIT/NCI-Skills-Registry/contents/registry.json \
-  -f message='<commit message>' -f content="$(base64 < registry.json | tr -d '\n')" -f sha='<blob-sha>' -f branch=main
-```
+Never commit or push to the `main` branch of `CBIIT/NCI-Skills-Registry`. A push to `main` publishes the registry site immediately, so every registry change goes on its own branch and is submitted as a pull request. A registry maintainer reviews and merges it. This is fixed policy: do not ask the user which branch to use, whether to push to `main`, or whether to open a pull request.
 
-If the SHA no longer matches, read the file again, reapply the change, and validate it before retrying. Remove temporary files afterward.
+1. **Name the branch.** Use `registry/<app-id>` for a startup registration or update. Use `registry/<app-id>-deploy-<YYYYMMDD>` for a deployment reconciliation.
+2. **Reuse an open pull request.** Run `gh pr list -R CBIIT/NCI-Skills-Registry --state open --search '<app-id> in:title' --json number,title,headRefName,headRepositoryOwner,url`. If one for this app is open, add the change to its branch and skip creating a new branch and pull request.
+3. **Choose the repository for the branch.** If `gh repo view CBIIT/NCI-Skills-Registry --json viewerPermission` reports `WRITE`, `MAINTAIN`, or `ADMIN`, use `CBIIT/NCI-Skills-Registry`. Otherwise run `gh repo fork CBIIT/NCI-Skills-Registry --clone=false` and then `gh repo sync <user>/NCI-Skills-Registry`, and use the fork. Neither step needs CBIIT organization membership.
+4. **Create the branch from the latest `main`.** If the branch name already exists without an open pull request, add a `-<YYYYMMDD>` or numeric suffix.
+
+   ```bash
+   BASE_SHA=$(gh api repos/CBIIT/NCI-Skills-Registry/git/ref/heads/main --jq .object.sha)
+   gh api --method POST repos/<branch-repo>/git/refs -f ref='refs/heads/<branch>' -f sha="$BASE_SHA"
+   ```
+
+5. **Commit the change to the branch.** Read the file and its blob SHA from the branch. Apply the change to a temporary copy, validate the complete document against `registry.schema.json`, and write it back to the branch:
+
+   ```bash
+   gh api 'repos/<branch-repo>/contents/registry.json?ref=<branch>' --jq '{sha: .sha}'
+   gh api 'repos/<branch-repo>/contents/registry.json?ref=<branch>' -H 'Accept: application/vnd.github.raw' > registry.json
+   gh api --method PUT repos/<branch-repo>/contents/registry.json \
+     -f message='<commit message>' -f content="$(base64 < registry.json | tr -d '\n')" -f sha='<blob-sha>' -f branch='<branch>'
+   ```
+
+   If the SHA no longer matches, read the file again, reapply the change, and validate it before retrying. Remove temporary files afterward.
+6. **Open the pull request.** Use `--head <branch>` for a branch in `CBIIT/NCI-Skills-Registry`, or `--head <user>:<branch>` for a branch in a fork. Put the app ID in the title, and list the changed fields and the validation result in the body.
+
+   ```bash
+   gh pr create -R CBIIT/NCI-Skills-Registry --base main --head <head> \
+     --title 'Register <app-id>' --body '<summary of the entry and validation result>'
+   ```
+
+7. **Report and continue.** Give the user the pull request link and set the registration status to **Submitted for review**. Do not merge or approve the pull request, enable auto-merge, or ask the user to merge it. Continue with the next step without waiting for the merge. Report **Registered** only after GitHub shows the pull request as merged.
 
 ## Output
 

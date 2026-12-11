@@ -55,7 +55,7 @@ Describe the generated application in plain language.
 |---|---|
 | SDLC Phase | Development |
 | Operational Status | New / Development / Pilot / Existing |
-| Registry Status | Registered / Unregistered for now |
+| Registry Status | Registered / Submitted for review / Unregistered for now |
 | GitHub Repository |  |
 | Cloud One Stack |  |
 | Endpoint |  |
