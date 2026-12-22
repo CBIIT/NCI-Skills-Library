@@ -7,6 +7,8 @@ on:
       - framework/startup/collect_initial_info.md
       - framework/technology/github/github-mcp-actions.md
       - tests/test_github_mcp_guardrails.py
+      - framework/cicd/**
+      - tests/test_cloud_one_shared_gateway.py
       - .github/workflows/validate-startup-guardrails.yml
   push:
     branches:
@@ -16,6 +18,8 @@ on:
       - framework/startup/collect_initial_info.md
       - framework/technology/github/github-mcp-actions.md
       - tests/test_github_mcp_guardrails.py
+      - framework/cicd/**
+      - tests/test_cloud_one_shared_gateway.py
 
 permissions:
   contents: read

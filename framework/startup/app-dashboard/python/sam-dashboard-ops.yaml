@@ -3,7 +3,8 @@
 #
 # Names assumed from the Cloud One Python deployment skill. If the project's names differ, rename the references here
 # instead of renaming the project's resources:
-#   AppFunction   the Lambda function that serves the app, with a FunctionUrlConfig (so AppFunctionUrl exists)
+#   AppFunction   the Lambda function that serves the app at /<AppSlug> on the team's shared API Gateway
+#   GatewayStackName, AppSlug   the template parameters that place the app on that gateway
 #   AppFunctionExecutionRole   that function's role
 #
 # Also make these two small changes to existing resources:
@@ -19,8 +20,9 @@
 #                  - dynamodb:GetItem
 #                Resource: !GetAtt OpsTable.Arn
 #
-# Scope: this probe reads AWS/Lambda Function URL metrics, so it fits apps served by a Lambda Function URL. For an app
-# behind API Gateway, set APP_URL to the stage URL; synthetic availability still works, but request statistics will be zero.
+# Scope: the probe checks <AppUrl>health for synthetic availability. Its request statistics come from Lambda Function URL
+# metrics, which apps on the shared API Gateway do not produce, so those statistics will be zero or unavailable.
+# Cloud One's managed WAF can also reject the probe with HTTP 403; check the probe's results after the first scheduled run.
 
 Resources:
   # One item ("status") written by the uptime probe and read by the dashboard.
@@ -92,7 +94,10 @@ Resources:
       Role: !GetAtt ProbeFunctionExecutionRole.Arn
       Environment:
         Variables:
-          APP_URL: !GetAtt AppFunctionUrl.FunctionUrl
+          APP_URL: !Sub
+            - 'https://${ApiId}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/${AppSlug}/'
+            - ApiId: { 'Fn::ImportValue': !Sub '${GatewayStackName}-RestApiId' }
+              Stage: { 'Fn::ImportValue': !Sub '${GatewayStackName}-StageName' }
           APP_FUNCTION: !Ref AppFunction
           METRIC_STACK: !Ref AWS::StackName
           OPS_TABLE: !Ref OpsTable
@@ -108,7 +113,13 @@ Resources:
 # Outputs:
 #   DashboardUrl:
 #     Description: Application dashboard page
-#     Value: !Sub '${AppFunctionUrl.FunctionUrl}dashboard'
+#     Value: !Sub
+#       - 'https://${ApiId}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/${AppSlug}/dashboard'
+#       - ApiId: { 'Fn::ImportValue': !Sub '${GatewayStackName}-RestApiId' }
+#         Stage: { 'Fn::ImportValue': !Sub '${GatewayStackName}-StageName' }
 #   DashboardApiUrl:
 #     Description: Application dashboard JSON API (register as dashboardApiUrl)
-#     Value: !Sub '${AppFunctionUrl.FunctionUrl}api/dashboard'
+#     Value: !Sub
+#       - 'https://${ApiId}.execute-api.${AWS::Region}.amazonaws.com/${Stage}/${AppSlug}/api/dashboard'
+#       - ApiId: { 'Fn::ImportValue': !Sub '${GatewayStackName}-RestApiId' }
+#         Stage: { 'Fn::ImportValue': !Sub '${GatewayStackName}-StageName' }

@@ -1,7 +1,7 @@
 ---
 name: cloud-one-github-actions-deployment-foundation
-description: 'Shared NCI Cloud One Development deployment controls for GitHub Actions and AWS SAM. Use as the required foundation for the language-specific Python, Node.js, and Java Cloud One deployment skills; it covers MCP-first GitHub automation, account verification, exact OIDC trust, permission boundaries, dry-run review, execution, registry reconciliation, and smoke-test completion.'
-argument-hint: 'Provide GitHub repository (owner/repo), Cloud One Development account, runtime skill, and stack name'
+description: 'Shared NCI Cloud One Development deployment controls for GitHub Actions and AWS SAM. Use as the required foundation for the language-specific Python, Node.js, and Java Cloud One deployment skills; it covers the shared team API Gateway, MCP-first GitHub automation, account verification, exact OIDC trust, permission boundaries, dry-run review, execution, registry reconciliation, and smoke-test completion.'
+argument-hint: 'Provide GitHub repository (owner/repo), Cloud One Development account, runtime skill, stack name, team gateway stack name, and app slug'
 user-invocable: false
 ---
 
@@ -38,8 +38,53 @@ Collect or derive:
 5. AWS region, always `us-east-1` (N. Virginia). Never deploy to another region without explicit written authorization.
 6. Stack name, normally `<app-slug>-dev`.
 7. Deploy-role name, normally `power-user-<repo-slug>-github-actions-dev`.
+8. Team gateway stack name, normally `<team>-apps-gateway-dev`. Reuse the team's existing gateway; the workflow creates it only for the team's first app. See [Shared team API Gateway](#shared-team-api-gateway).
+9. App slug: the app's URL path segment on the gateway, normally the app slug without the `nci-ai-` prefix. Lowercase letters, digits and hyphens, unique on the gateway, and stable, because it is part of the URL.
 
 Keep IAM role names at or below 64 characters. Shorten the app slug, not the required `power-user` prefix or the `nci-ai-` repository prefix.
+
+## Shared team API Gateway
+
+Every application is served through API Gateway, including in Development. Small apps do not get their own API or URL: each team has one shared REST API (regional) per tier, and every app is a path on it.
+
+```text
+https://<api-id>.execute-api.us-east-1.amazonaws.com/<stage>/<app-slug>/
+```
+
+- The team's **first** app creates the gateway stack from [cloud-one-team-gateway.yaml](cloud-one-team-gateway.yaml). Every **later** app only adds its own `/<app-slug>` path and leaves the gateway stack untouched.
+- Copy `cloud-one-team-gateway.yaml` into the application repository as `infra/team-gateway.yaml`. The workflow uses it only when the gateway does not exist.
+- The app's SAM template imports the gateway's `RestApiId`, `RootResourceId`, and `StageName` exports, adds `/<app-slug>` and `/<app-slug>/{proxy+}` with Lambda proxy integrations, and limits the function's invoke permission to those two paths. The language-specific skill gives the template.
+- Path changes on a REST API go live only when the stage is redeployed. After the app stack deploys, the workflow runs `aws apigateway create-deployment` for the shared stage. The new deployment is a snapshot of the whole API, so other apps' paths stay live.
+- **Never update the gateway stack in place.** An update moves its stage back to the gateway's initial deployment and takes every app on it offline until the stage is redeployed. The workflow creates the gateway only when it is absent and never updates it.
+- **Do not use a Lambda Function URL** instead of the gateway. A Function URL bypasses Cloud One's managed WAF. If CloudFormation reports an explicit SCP deny for API Gateway, stop and request a Cloud One exception; do not switch architectures.
+- **Do not retrofit existing apps.** Apps that already have their own API Gateway or Function URL keep it until a move is separately planned and approved.
+- When Cloud One approves a team domain (DNS and certificate), it can be mapped to the gateway stage so app URLs become `https://<team-domain>/<app-slug>/` without application changes. Do not request or configure a domain as part of an app deployment.
+
+**Apps on one gateway share a browser origin.** Any app's JavaScript can read the other apps' cookies and browser storage and act as the signed-in user in them. Put apps on the same gateway only when they have the same owning team and the same data sensitivity. An app with `pii-phi` data, or with a different owner, uses its own gateway (a different `GATEWAY_STACK_NAME`).
+
+**Cloud One's managed WAF.** Firewall Manager attaches a centrally managed web ACL (`FMManagedWebACLV2-C1-WAF-AGW-NONPROD-POLICY-…`, default action Block) to non-production API Gateway stages. Some callers, including the NCI Application Registry's scheduled health checks on GitHub, receive HTTP 403 `ForbiddenException` from it even when the app is healthy. The registry shows those apps as **Blocked**, which is expected outside production. Never detach, weaken, or modify the managed WAF. Before an app moves to production, arrange an approved Cloud One WAF exception so the health check can reach it. To check an app without going through the WAF, use the read-only `test-invoke-method` command in [Review, deploy, and verify](#review-deploy-and-verify).
+
+### Application code under a path
+
+- Route on the path below the app slug (`pathParameters.proxy` in the API Gateway REST proxy event, absent for the app root), not on the full request path, which still starts with `/<app-slug>`.
+- The deployed function receives `APP_SLUG` and `APP_BASE_PATH` (for example `/dev/my-app`). Build absolute links, redirects, and API calls from `APP_BASE_PATH`, or use document-relative URLs. Never link to `/`, which is outside the app.
+- Link to the app with its trailing slash (the `AppUrl` output has one). Without it, document-relative URLs resolve outside the app.
+- Scope cookies with `Path=<APP_BASE_PATH>/`. This limits which requests carry them; it is not a security boundary between apps on the same gateway.
+- Register NIH sign-in callback URLs under the app's path, for example `<AppUrl>auth/callback`.
+- Serve `GET /health` so the registry's health check is `<AppUrl>health`.
+
+### Retiring an app
+
+Delete the app's stack, wait for deletion, then redeploy the shared stage so its path stops being served. These are destructive and require approval:
+
+```bash
+aws cloudformation delete-stack --stack-name <app-stack> --region us-east-1
+aws cloudformation wait stack-delete-complete --stack-name <app-stack> --region us-east-1
+aws apigateway create-deployment --rest-api-id <gateway-api-id> --stage-name <stage> \
+  --description "remove <app-slug>" --region us-east-1
+```
+
+Delete a gateway stack only after every app on it is gone; CloudFormation refuses while app stacks still import its outputs.
 
 ## Minimize and bundle approvals
 
@@ -53,6 +98,7 @@ If the deploy role is absent or another known gated action is required, ask once
 - the exact OIDC trust subject and permission boundary;
 - every broad or local managed policy to attach;
 - whether the endpoint will be public;
+- the team gateway stack and stage, and whether this run creates the gateway (team's first app) or redeploys its existing shared stage (every later app);
 - execution of the reviewed change set only when it contains the expected non-destructive resources;
 - deletion and recreation only of an invalid, unused role created during the current run; and
 - deletion only of an empty failed stack created during the current run.
@@ -78,10 +124,12 @@ Before the first workflow dispatch, require all of the following:
 
 - GitHub repository access and the exact repository OIDC customization are verified.
 - The `dev` environment exists.
-- `AWS_REGION=us-east-1` and the intended `STACK_NAME` are present at the environment level.
+- `AWS_REGION=us-east-1` and the intended `STACK_NAME`, `GATEWAY_STACK_NAME`, and `APP_SLUG` are present at the environment level.
+- The team gateway stack is either absent (this is the team's first app) or in a `CREATE_COMPLETE`, `UPDATE_COMPLETE`, or `UPDATE_ROLLBACK_COMPLETE` state, and no other app on it already uses `APP_SLUG`.
+- `infra/team-gateway.yaml` matches [cloud-one-team-gateway.yaml](cloud-one-team-gateway.yaml).
 - `AWS_DEPLOY_ROLE_ARN` is present and identifies the verified repository/environment-scoped role.
 - The role trust, permission boundary, and attached policies match the selected account and repository.
-- The workflow and SAM template target the same region, stack, environment, and endpoint architecture.
+- The workflow and SAM template target the same region, stack, environment, team gateway, and app slug.
 - Local tests, `sam validate --lint`, and `sam build` pass.
 
 Do not dispatch a workflow merely to discover missing configuration. Fix incomplete preflight first. After dispatch, inspect only runs for the bound repository, workflow, ref, and inputs.
@@ -247,12 +295,16 @@ Create the `dev` environment and set:
 |---|---|---|
 | Variable | `AWS_REGION` | `us-east-1` |
 | Variable | `STACK_NAME` | `my-app-dev` |
+| Variable | `GATEWAY_STACK_NAME` | `<team>-apps-gateway-dev` |
+| Variable | `APP_SLUG` | `my-app` |
 | Secret | `AWS_DEPLOY_ROLE_ARN` | Verified role ARN |
 
 ```bash
 gh api --method PUT repos/<owner>/<repo>/environments/dev
 gh variable set AWS_REGION --env dev --body 'us-east-1' -R <owner>/<repo>
 gh variable set STACK_NAME --env dev --body '<app-slug>-dev' -R <owner>/<repo>
+gh variable set GATEWAY_STACK_NAME --env dev --body '<team>-apps-gateway-dev' -R <owner>/<repo>
+gh variable set APP_SLUG --env dev --body '<app-slug>' -R <owner>/<repo>
 gh secret set AWS_DEPLOY_ROLE_ARN --env dev -R <owner>/<repo>
 ```
 
@@ -288,7 +340,21 @@ gh api repos/<owner>/<repo>/actions/runs/<run-id> \
   --jq '{status: .status, conclusion: (.conclusion // "running"), updated_at: .updated_at}'
 ```
 
-Once successful, obtain the application URL from stack outputs or the workflow log. Require HTTP 200 from the implemented root and health routes. Record the account, region, stack, role ARN, workflow run, endpoint, and smoke-test result without recording credentials.
+For a team's first app, the first dry run contains only the gateway change set, because the app's change set needs the gateway's exports. After that change set is reviewed, the execute run creates the gateway and stops. Run a second dry run to review the app's change set, then execute it. Later apps need one dry run and one execute run.
+
+Once successful, obtain `AppUrl` from the stack outputs or the workflow log. It has the form `https://<api-id>.execute-api.us-east-1.amazonaws.com/<stage>/<app-slug>/`. Require HTTP 200 from `AppUrl` and `<AppUrl>health`. A 403 with `x-amzn-errortype: ForbiddenException` comes from Cloud One's managed WAF, not the app: confirm the app through API Gateway without the WAF instead (read-only):
+
+```bash
+API_ID=<gateway-api-id>
+APP_SLUG=<app-slug>
+RESOURCE_ID=$(aws apigateway get-resources --rest-api-id "$API_ID" --region us-east-1 --limit 500 \
+  --query "items[?path=='/$APP_SLUG/{proxy+}'].id" --output text)
+aws apigateway test-invoke-method --rest-api-id "$API_ID" --resource-id "$RESOURCE_ID" \
+  --http-method GET --path-with-query-string "/$APP_SLUG/health" --region us-east-1 \
+  --query '{status: status, body: body}'
+```
+
+A `status` of 200 confirms the deployed function. Record the account, region, stack, gateway stack, role ARN, workflow run, endpoint, and smoke-test result (including whether the WAF blocked the direct check) without recording credentials.
 
 ## Dashboard in the deploy workflow
 
@@ -297,14 +363,14 @@ Web app, REST API, and MCP server projects include the [app-dashboard](../startu
 1. Run the language tests with JUnit XML output into `dashboard-data/junit.xml`. For Python projects, also run `pip install pip-audit` and `pip-audit -r requirements.txt -f json -o dashboard-data/pip-audit.json || true`; findings appear on the dashboard rather than failing the deploy.
 2. Run `python scripts/build_dashboard_snapshot.py` before `sam build`, with `ENVIRONMENT`, `STACK_NAME`, and `AWS_REGION` set from the workflow's environment variables. Give the job `permissions: issues: read`, `actions: read`, and `security-events: read` (the last two feed deploy history and Dependabot findings) and pass the automatic `GITHUB_TOKEN`; do not add a personal access token.
 3. Make sure the deployment package includes `dashboard.py` or `dashboard.mjs`, `dashboard.html`, and `dashboard-data/snapshot.json`. For Python apps, also include `ops_status.py` and `probe.py`, and merge `python/sam-dashboard-ops.yaml` from the [app-dashboard](../startup/app-dashboard.md) templates into `template.yaml` so the scheduled uptime probe, its table, and its role deploy with the app. The dry run should show those resources as additions and the app function as a modification.
-4. After deployment, require HTTP 200 from `<AppApiUrl>/dashboard` and from `<AppApiUrl>/api/dashboard`, and check that the JSON has `schemaVersion` `1` and `health.status` `ok`. Under API Gateway the URLs include the stage prefix (for example `/dev/dashboard`); Function URLs have no prefix. For Python apps with the probe, do not wait for it: report that Operational Status shows Unknown until the first scheduled run (within one schedule interval), then confirm `operations.probe.lastCheck.ok` is `true` on a later check.
+4. After deployment, require HTTP 200 from `<AppUrl>dashboard` and from `<AppUrl>api/dashboard`, and check that the JSON has `schemaVersion` `1` and `health.status` `ok`. Both URLs include the stage and app slug (for example `/dev/my-app/dashboard`). If the managed WAF returns 403, verify them with `test-invoke-method` as described above. For Python apps with the probe, do not wait for it: report that Operational Status shows Unknown until the first scheduled run (within one schedule interval), then confirm `operations.probe.lastCheck.ok` is `true` on a later check.
 
 ## Reconcile the application registry
 
 After the root, `/health`, `/dashboard`, and `/api/dashboard` checks pass, update an existing application entry in `CBIIT/NCI-Skills-Registry/registry.json` through MCP:
 
 1. Call `read_repository_file` and retain the current blob SHA.
-2. Call `plan_json_patch` with `collection: "apps"`, a selector that matches exactly one application, and the expected SHA. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values, plus `dashboardApiUrl` set to the verified absolute URL of `/api/dashboard`.
+2. Call `plan_json_patch` with `collection: "apps"`, a selector that matches exactly one application, and the expected SHA. Record only verified deployment, endpoint, health, audience, sign-in, and sensitivity values: `url` set to `AppUrl`, `healthCheckUrl` set to `<AppUrl>health`, and `dashboardApiUrl` set to the verified absolute URL of `<AppUrl>api/dashboard`. Do not record a health status; the registry checks health itself and shows WAF-blocked apps as Blocked.
 3. Review/approve and call `apply_file_update`.
 4. Read the file again. Use the new SHA for a second root-object patch that sets `updated` to the current date, then apply it.
 5. Read the final file and verify the application entry and top-level date.
@@ -319,10 +385,15 @@ If no unique registry entry exists, stop and report that startup registration mu
 | `iam:UpdateAssumeRolePolicy` is denied | Boundary or deny policy blocks trust updates | Recreate only a role created in the current workflow that has never been used; otherwise escalate. |
 | `iam:CreateRole` is denied for a SAM-generated role | Generated role lacks the `power-user` prefix or boundary | Define the Lambda execution role explicitly with both requirements. |
 | CloudFormation requests IAM acknowledgement | Template assigns a role name | Deploy with `CAPABILITY_NAMED_IAM`. |
-| `/Stage/` works but `/dev/` returns 403 | SAM synthesized a duplicate stage | Set `OpenApiVersion: '3.0.1'` on the `AWS::Serverless::Api`. |
+| `/Stage/` works but `/dev/` returns 403 on an older app's own API | SAM synthesized a duplicate stage | Set `OpenApiVersion: '3.0.1'` on the `AWS::Serverless::Api`. New apps use the shared gateway and have no `AWS::Serverless::Api`. |
+| App URL returns 403 with `x-amzn-errortype: ForbiddenException`, but `test-invoke-method` returns 200 | Cloud One's managed WAF does not allow this caller | Expected outside production; the registry shows Blocked. Do not modify the WAF. |
+| App URL returns `{"message":"Missing Authentication Token"}` right after a successful deploy, but `test-invoke-method` returns 200 | The shared stage was not redeployed after the path was added | Rerun the execute workflow, or run `aws apigateway create-deployment` for the gateway stage. |
+| Every app on a gateway starts returning `Missing Authentication Token` | The gateway stack was updated in place and its stage moved back to the initial deployment | Run `aws apigateway create-deployment` for the stage; never update the gateway stack directly. |
+| `No export named <gateway>-RestApiId found` | The gateway does not exist yet, or `GATEWAY_STACK_NAME` is wrong | Check the variable. For a team's first app, run the gateway dry run and execute run first. |
+| `Another resource with the same parent already has this name` | `APP_SLUG` is already used on the gateway | Choose a different slug. |
 | Initial stack is `ROLLBACK_COMPLETE` | A resource failed during stack creation | Inspect events and fix the cause. Delete and retry without another confirmation only when the stack is empty, was created during the current run, and cleanup was included in the approval envelope; otherwise obtain approval. |
 | SAM setup appears stuck | Slow fresh runner setup | Wait up to 10 minutes; cancel and retry once if there is still no progress. |
-| Explicit SCP deny on API Gateway creation | Organization policy blocks the operation | Capture the denial and use an approved alternative only after confirming the restriction. |
+| Explicit SCP deny on API Gateway creation | Organization policy blocks the operation | Capture the denial and request a Cloud One exception. Do not switch to a Lambda Function URL. |
 | `No changes to deploy` | Template and package are unchanged | Treat as success when the existing stack is healthy. |
 | Missing variable or secret | GitHub environment is incomplete | Set the value on the `dev` environment and rerun. |
 
@@ -334,6 +405,6 @@ Deployment is complete only when:
 2. The language-specific local checks passed.
 3. The SAM dry run was reviewed before execution.
 4. The execute run succeeded.
-5. The deployed root and health routes return HTTP 200, and for web app, REST API, and MCP server projects so do `/dashboard` and `/api/dashboard`.
+5. The app is served at its path on the team's shared gateway, and the deployed root and health routes return HTTP 200 (directly, or through `test-invoke-method` when the managed WAF blocks the direct check). For web app, REST API, and MCP server projects so do `/dashboard` and `/api/dashboard`.
 6. The existing registry entry was reconciled and verified, or its absence was reported as a blocker.
 7. Deployment metadata was recorded without credentials.
