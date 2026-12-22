@@ -1,0 +1,78 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Shared API Gateway for one team's small apps in one tier. Each app stack adds
+  its own /<app-slug> path; the app workflow redeploys the stage afterwards.
+  Copy to infra/team-gateway.yaml in the app repository. See cloud-one-deploy.md.
+
+Parameters:
+  StageName:
+    Type: String
+    Default: dev
+    AllowedPattern: '^[a-z0-9]+$'
+    Description: Stage name, which is the first segment of every app URL (for example dev).
+
+Resources:
+  TeamApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Ref AWS::StackName
+      Description: Shared gateway; each app owns one /<app-slug> path.
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  # A stage needs at least one method. The bare base URL answers 404.
+  RootMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref TeamApi
+      ResourceId: !GetAtt TeamApi.RootResourceId
+      HttpMethod: GET
+      AuthorizationType: NONE
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 404}'
+        IntegrationResponses:
+          - StatusCode: '404'
+            ResponseTemplates:
+              application/json: '{"message": "Not found"}'
+      MethodResponses:
+        - StatusCode: '404'
+
+  InitialDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: RootMethod
+    Properties:
+      RestApiId: !Ref TeamApi
+      Description: Initial deployment. App workflows create later deployments that include their paths.
+
+  # App workflows move this stage to newer deployments, so its DeploymentId drifts on purpose.
+  # Do not update this stack in place without redeploying the stage afterwards (see cloud-one-deploy.md).
+  Stage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref TeamApi
+      StageName: !Ref StageName
+      DeploymentId: !Ref InitialDeployment
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingRateLimit: 50
+          ThrottlingBurstLimit: 100
+
+Outputs:
+  RestApiId:
+    Value: !Ref TeamApi
+    Export:
+      Name: !Sub '${AWS::StackName}-RestApiId'
+  RootResourceId:
+    Value: !GetAtt TeamApi.RootResourceId
+    Export:
+      Name: !Sub '${AWS::StackName}-RootResourceId'
+  StageName:
+    Value: !Ref Stage
+    Export:
+      Name: !Sub '${AWS::StackName}-StageName'
+  BaseUrl:
+    Description: Every app on this gateway is served under <BaseUrl>/<app-slug>/
+    Value: !Sub 'https://${TeamApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}'
